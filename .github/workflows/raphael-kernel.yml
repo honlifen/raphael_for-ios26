@@ -705,6 +705,9 @@ jobs:
           EyhjWsRWQerDahxFPdtJvjcw8ycBPmFkcRIpmSpbWErcdC7HzNwrYvb7XhZSYNhDK9tPvh89t73wGtmEM1W4D7IlFm+PNKWTuC19c8xvkfZREtCNJso/0iCB
           nbaC0obWbq8kVd1Q4e0z80Q7CyLQH4v//aI0u57NfpfdQNEQSnesSqrpyxv/fyQI+I9C4HMCli5FQP8vIYTh7SM3AAA=
           ''')
+          data = b'--- a/osfmk/kern/exception.c\n+++ b/osfmk/kern/exception.c\n@@ -1003,6 +1003,12 @@\n \tuint64_t far = (uint64_t)saved_state64(ss)->far;\n \tprintf("CRASH %s pc 0x%llx lr 0x%llx sp 0x%llx fp 0x%llx far 0x%llx\\n", name,\n \t    pc, lr, sp, fp, far);\n+\t/* 23F84 ContainerManagerCommon DB initialization failure only. */\n+\tif (sig == 5 && pc >= slide && pc - slide == 0x1e29637e0ULL &&\n+\t    strncmp(name, "containermanager", 16) == 0) {\n+\t\tprintf("MCM DB err=%d xerr=%d\\n", (int)get_saved_state_reg(ss, 22),\n+\t\t    (int)get_saved_state_reg(ss, 20));\n+\t}\n \n \tchar line[200];\n \tuint64_t bt[SWEET_DIAG_MAX_BT];\n'
+          assert hashlib.sha256(data).hexdigest() == 'ed346d3c00b2f09cd24745ffa6a21d25373efa8b2afa07324a7ee7116592c252'
+          Path('0336-raphael-mcm-diagnostic.patch').write_bytes(data)
           PYTHON
           rm -- 0288a-fetch.sh 0332a-fetch.sh 0333a-fetch.sh 0334a-fetch.sh 0335a-fetch.sh
       - name: Fetch build script
