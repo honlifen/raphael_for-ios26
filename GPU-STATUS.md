@@ -27,8 +27,8 @@
 | 产物 | sha256 | 说明 |
 |---|---|---|
 | kernel.development.sweet (CI run 51216385302) | 61d6a421…0328 | 含 0338（在 0334 之上） |
-| RAP.BIN (v56img) | acebf965…97cf | CI 内核 + 2 处符号定位 NOP；反汇编见 `bl _clean_dcache64` |
-| raphael-v56-entry.img | b102d9cd…3bb1 | 5 项菜单：1 staging console / 2 direct+gpukick / 3 quiet staging / 4 CPU quiet / 5 Restart |
+| RAP.BIN (v56img) | 7b68f96e…4460 | 0338+0339 CI 内核 + 2 处符号定位 NOP；含 0339 surface key 日志 |
+| raphael-v56-entry.img | cc18e285…c87d | 5 项菜单：1 staging console / 2 direct+gpukick / 3 quiet staging / 4 CPU quiet / 5 Restart |
 | gpu-fix.simg (0x800000) | bed39c83…d316 | HotMetal2/Turnip + wland + 8-bit CA 全局偏好 + libhot_sysfix/inject.conf |
 | raphael-v54-entry.img (boot) | fd9d0951…24e82 | 稳定 CPU 基线 |
 
@@ -38,7 +38,7 @@ metal2vulkan bridge 的 patch 未能本地验证（GitHub 拉取超时）。
 ## 4. 待验证（无硬件时间）
 
 - V56 第 1 项（staging console）的日志：`SWEET GPU` bring-up、`SWEET MTL: v2`、`GPUDIAG gpustage=1`、`SWEET FB: GPU present stage=1`、`stage: … copies`、`SWEET SURF … fmt`。
-- 0339 诊断内核 CI run 51224224352 已 dispatch（状态 in_progress）→ 若成功装回 V56 可看 surface 属性。
+- 0339 诊断内核 CI run 51224224352 已 success 并装入 V56（RAP.BIN 7b68f96e…）。
 - 60 FPS、Liquid Glass live blur、应用兼容性：**无任何测量数据**。
 
 ## 5. 缺失项
