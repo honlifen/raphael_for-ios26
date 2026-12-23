@@ -9,6 +9,12 @@
 - 仍未好：部分图标空白（TV/Wallet/Maps 等），顶部 widget "Waiting..."，液态玻璃仅一点效果。0339 抓到 SpringBoard 仍在建 10-bit `b3a8` (0x62336138) 2-plane 448x256 surface（id 64）及 128x128 `0x52476841`(RGhA) bpe8 surface；backboardd 主面 1125x2436 BGRA8 正常。推测剩余黑图标与这些未 remap 的 10-bit 面相关。
 - 下一步 V57：V56 + `sweetsurf10=2`（所有进程 10-bit→单 plane BGRA），sha `993ef288…d0e6`，待 fastboot boot。
 
+## 0.1 2026-12-23 11:40 V57（sweetsurf10=2）无改善 → 方向转 Metal 前端诊断
+
+- V57（V56 + sweetsurf10=2，所有 10-bit → BGRA）实测：图标问题不变（FaceTime 绿底缺白图案、TV/Wallet 黑壳、时钟部分指针、Photos/Notes/Games 正常、Settings 列表图标只有彩色底板、widget Waiting），约 15.4 FPS。→ 10-bit remap 不是原因。
+- 源码证据（IOS-26-Hot@35211cb phone/metal2）：Wave5 图标修复 (bitCodeHash/libraryId/specializedName/MTLLinkedFunctions)、Wave6 纹理池范围 (canPoolTextureDesc L252) 均在当前 HotMetal2 二进制中存在。
+- V58 诊断包（V56 基线 + 只加日志）：gpu-fix2.simg sha bda828b2…（mtl2-env: SWEET_MTL2_LOG_PIPELINES=1；mtl2-telemetry；mtl2.log→/dev/console；m2v-cache/{backboardd,SpringBoard,iconservicesagent}/pipelines.log→/dev/console）＋ V58 镜像 f4bc0229…（内核 1c984e60… = 0338+0339+0340，surface log 1024）。待上机。
+
 ## 1. 当前设备状态（最近一次实测）
 
 - 稳定 boot：`raphael-v54-entry.img`（sha256 `fd9d0951…24e82`）→ 桌面 + Wi-Fi 可用（CPU 绘制，`sweetgpu=0 hotmtl=0`）。
