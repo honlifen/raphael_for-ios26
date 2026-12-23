@@ -17,6 +17,8 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 120
     steps:
+      - uses: actions/checkout@v4
+
       - name: Pin public source and verify external patches
         shell: bash
         run: |
