@@ -6,11 +6,14 @@ Two calls are removed (the function bodies stay):
   2. bsdinit_task() -> _sweet_apps_layout() (HFS app layout relocation on every boot).
 The locations are found by symbol, so they survive code-size changes from 0338.
 """
-import hashlib, struct, subprocess, sys
+import hashlib, shutil, struct, subprocess, sys
 from pathlib import Path
 
 def symbols(path):
-    out = subprocess.check_output(['llvm-nm', '-n', str(path)], text=True)
+    nm = shutil.which('llvm-nm') or shutil.which('nm')
+    if not nm:
+        raise SystemExit('no llvm-nm or nm in PATH')
+    out = subprocess.check_output([nm, '-n', str(path)], text=True)
     syms = {}
     for row in out.splitlines():
         fields = row.split()
