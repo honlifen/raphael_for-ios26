@@ -1,0 +1,100 @@
+--- a/bsd/sweet_hfs/core/hfs_readwrite.c
++++ b/bsd/sweet_hfs/core/hfs_readwrite.c
+@@ -3420,6 +3420,14 @@
+ 		// For reads, check the invalid ranges
+ 		if (ISSET(ap->a_flags, VNODE_READ)) {
+ 			if (ap->a_foffset >= fp->ff_size) {
++				char hb2_path[256]; int hb2_len = sizeof(hb2_path); char hb2_comm[32];
++				hb2_path[0] = 0;
++				if (vn_getpath(vp, hb2_path, &hb2_len) != 0) hb2_path[0] = 0;
++				proc_name(proc_pid(current_proc()), hb2_comm, sizeof(hb2_comm));
++				printf("hfs_blockmap ERANGE(read): path=%s pid=%d comm=%s foffset=%lld size=%zu flags=0x%x ff_size=%lld ff_blocks=%u\n",
++				    hb2_path, proc_pid(current_proc()), hb2_comm,
++				    (long long)ap->a_foffset, ap->a_size, ap->a_flags,
++				    (long long)fp->ff_size, fp->ff_blocks);
+ 				retval = ERANGE;
+ 				goto exit;
+ 			}
+@@ -3629,6 +3637,16 @@
+ 		 * only if no virtual blocks are allocated.  Otherwise we search
+ 		 * rangelist for zero-fills
+ 		 */
++		if (MacToVFSError(retval) == ERANGE) {
++			char hb_path[256]; int hb_len = sizeof(hb_path); char hb_comm[32];
++			hb_path[0] = 0;
++			if (vn_getpath(vp, hb_path, &hb_len) != 0) hb_path[0] = 0;
++			proc_name(proc_pid(current_proc()), hb_comm, sizeof(hb_comm));
++			printf("hfs_blockmap ERANGE: path=%s pid=%d comm=%s foffset=%lld size=%zu flags=0x%x ff_size=%lld ff_blocks=%u retval=%d\n",
++			    hb_path, proc_pid(current_proc()), hb_comm,
++			    (long long)ap->a_foffset, ap->a_size, ap->a_flags,
++			    (long long)fp->ff_size, fp->ff_blocks, retval);
++		}
+ 		if ((MacToVFSError(retval) != ERANGE) ||
+ 		    (ap->a_flags & VNODE_WRITE) ||
+ 		    ((ap->a_flags & VNODE_READ) && (fp->ff_unallocblocks == 0))) {
+@@ -5515,6 +5533,7 @@
+ hfs_relocate(struct  vnode *vp, u_int32_t  blockHint, kauth_cred_t cred,
+ 	struct  proc *p)
+ {
++	char hr_path[256]; int hr_len = sizeof(hr_path); char hr_comm[32];
+ 	struct  cnode *cp;
+ 	struct  filefork *fp;
+ 	struct  hfsmount *hfsmp;
+@@ -5528,6 +5547,10 @@
+ 	off_t  newbytes;
+ 	int  retval;
+ 	int lockflags = 0;
++	hr_path[0] = 0;
++	if (vn_getpath(vp, hr_path, &hr_len) != 0) hr_path[0] = 0;
++	proc_name(proc_pid(p), hr_comm, sizeof(hr_comm));
++	printf("hfs_relocate: enter path=%s pid=%d comm=%s blockHint=%u\n", hr_path, proc_pid(p), hr_comm, blockHint);
+ 	int took_trunc_lock = 0;
+ 	int started_tr = 0;
+ 	enum vtype vnodetype;
+@@ -5782,6 +5805,18 @@
+ 	off_t	writebase;
+ 	uio_t auio;
+ 	int  error = 0;
++	struct filefork *fp = VTOF(vp);
++	char hfsdbg_path[256];
++	char hfsdbg_comm[32];
++	int  hfsdbg_len = sizeof(hfsdbg_path);
++
++	hfsdbg_path[0] = 0;
++	if (vn_getpath(vp, hfsdbg_path, &hfsdbg_len) != 0) hfsdbg_path[0] = 0;
++	proc_name(proc_pid(current_proc()), hfsdbg_comm, sizeof(hfsdbg_comm));
++	printf("hfs_clonefile: enter path=%s pid=%d comm=%s ff_size=%lld ff_blocks=%u blkstart=%d blkcnt=%d blksize=%d writebase=%lld copysize=%zu\n",
++	    hfsdbg_path, proc_pid(current_proc()), hfsdbg_comm,
++	    (long long)fp->ff_size, fp->ff_blocks, blkstart, blkcnt, blksize,
++	    (long long)blkstart * blksize, copysize);
+ 
+ 	writebase = blkstart * blksize;
+ 	copysize = blkcnt * blksize;
+@@ -5824,7 +5859,10 @@
+ 		                      writebase + offset + iosize,
+ 		                      uio_offset(auio), 0, IO_NOCACHE | IO_SYNC);
+ 		if (error) {
+-			printf("hfs_clonefile: cluster_write failed - %d\n", error);
++			printf("hfs_clonefile: cluster_write failed - %d [path=%s pid=%d comm=%s ff_size=%lld ff_blocks=%u writebase=%lld offset=%zu iosize=%zu uio_off=%lld newEOF=%lld]\n",
++			    error, hfsdbg_path, proc_pid(current_proc()), hfsdbg_comm,
++			    (long long)fp->ff_size, fp->ff_blocks, (long long)writebase, offset, iosize,
++			    (long long)uio_offset(auio), (long long)(writebase + offset + iosize));
+ 			break;
+ 		}
+ 		if (uio_resid(auio) != 0) {
+--- a/bsd/sweet_hfs/core/hfs_vnops.c
++++ b/bsd/sweet_hfs/core/hfs_vnops.c
+@@ -631,6 +631,13 @@
+ 		} 
+ 		
+ 		if (past_bootup && no_mods) {
++			char hvo_path[256]; int hvo_len = sizeof(hvo_path); char hvo_comm[32];
++			hvo_path[0] = 0;
++			if (vn_getpath(vp, hvo_path, &hvo_len) != 0) hvo_path[0] = 0;
++			proc_name(proc_pid(vfs_context_proc(ap->a_context)), hvo_comm, sizeof(hvo_comm));
++			printf("hfs_vnop_open defrag: path=%s pid=%d comm=%s ff_size=%lld ff_blocks=%u ext7count=%u\n",
++			    hvo_path, proc_pid(vfs_context_proc(ap->a_context)), hvo_comm,
++			    (long long)fp->ff_size, fp->ff_blocks, fp->ff_extents[7].blockCount);
+ 			(void) hfs_relocate(vp, hfsmp->nextAllocation + 4096,
+ 					vfs_context_ucred(ap->a_context),
+ 					vfs_context_proc(ap->a_context));

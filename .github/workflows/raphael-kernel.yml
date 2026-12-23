@@ -715,6 +715,8 @@ jobs:
           test "$(shasum -a 256 0339-raphael-surface-keys-diag.patch | awk '{print $1}')" = "be516e05205154cee5ac9fd963c87634591b0667d0bc7bb93958e03d96cb501f"
           cp "$GITHUB_WORKSPACE/gpu/patches/0340-raphael-surface-log-cap.patch" .
           test "$(shasum -a 256 0340-raphael-surface-log-cap.patch | awk '{print $1}')" = "973e8a96d8695576b840ce8f6d8db64c283a54edf14a3911a5b561889d2d23cb"
+          cp "$GITHUB_WORKSPACE/gpu/patches/0341-raphael-hfs-erange-diag.patch" .
+          test "$(shasum -a 256 0341-raphael-hfs-erange-diag.patch | awk '{print $1}')" = "cc2f0da416beecd30509f72794f7e2c2e26b38b7af12a7326b02a6cd938d1457"
       - name: Fetch build script
         run: |
           git init -q dxb
