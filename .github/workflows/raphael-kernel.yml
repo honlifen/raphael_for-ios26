@@ -707,8 +707,8 @@ jobs:
           ''')
           PYTHON
           rm -- 0288a-fetch.sh 0332a-fetch.sh 0333a-fetch.sh 0334a-fetch.sh 0335a-fetch.sh
-          cp "$GITHUB_WORKSPACE/gpu/patches/0338-raphael-gpu-stage-dcache.patch" xnu/patches-26/
-          test "$(shasum -a 256 xnu/patches-26/0338-raphael-gpu-stage-dcache.patch | awk '{print $1}')" = "a91d1a6b33da66e2e0ddcf4c5f9595201562a0025cfd6262eb27ab1e0105e301"
+          cp "$GITHUB_WORKSPACE/gpu/patches/0338-raphael-gpu-stage-dcache.patch" .
+          test "$(shasum -a 256 0338-raphael-gpu-stage-dcache.patch | awk '{print $1}')" = "a91d1a6b33da66e2e0ddcf4c5f9595201562a0025cfd6262eb27ab1e0105e301"
       - name: Fetch build script
         run: |
           git init -q dxb
