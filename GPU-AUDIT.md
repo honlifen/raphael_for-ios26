@@ -75,7 +75,7 @@ python3 /root/rap-build/v32/mkswblob.py /root/rap-build/gpu-audit/overlayroot gp
 V56 镜像构建树在 `/root/rap-build/v56img`（`bash local.sh`，约 3–4 分钟），产物 `raphael-v56-entry.img` 由 `pack.py`/`verify_image.py` 校验。该树依赖本地 UEFI 构建目录 `/root/rap-build/uefi` 与 raphael ADT 工具，不在本仓库内。
 
 ### GitHub Actions
-- `.github/workflows/raphael-kernel.yml`：固定 `saurora37/IOS-26-Hot@35211cb`，恢复 0288/0332/0333/0334/0335，并新增从本仓库复制 `gpu/patches/0338-raphael-gpu-stage-dcache.patch`（sha256 校验）。触发后产物含带 0338 的 `kernel.development.sweet`。
+- `.github/workflows/raphael-kernel.yml`：新增 `actions/checkout@v4`，固定 `saurora37/IOS-26-Hot@35211cb`，恢复 0288/0332/0333/0334/0335，并复制 `gpu/patches/0338-raphael-gpu-stage-dcache.patch`（sha256 校验）。构建后用 `gpu/tools/apply_kernel_nops.py` 按符号定位去掉帧转储与 `_sweet_apps_layout` 两个运行期调用，产物同时含 `kernel.development.sweet` 和可直接用作 RAP.BIN 的 `RAP.BIN`。
 - `.github/workflows/raphael-gpu-userland.yml`（新增，未在本机运行）：固定 IOS-26-Hot@35211cb、UniXNU@cd1b9757、Mesa@85fda3b3、metal2vulkan@720ef1ce，应用 raphael `0110` Turnip 修复，构建 `libvulkan_freedreno.dylib`、metal2vulkan bridge、`HotMetal2.bundle`、`libhot_sysfix.dylib` 并上传 `raphael-gpu-userland` artifact。该工作流需要使用 `macos-15` runner；尚未实际触发验证。
 
 ## 8. 分阶段硬件验证方案
