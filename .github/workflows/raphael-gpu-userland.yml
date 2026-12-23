@@ -32,10 +32,10 @@ jobs:
           git -C hot checkout -q FETCH_HEAD
           test "$(git -C hot rev-parse HEAD)" = "$HOT_SHA"
 
-          git init -q reference-repos/UniXNU
-          git -C reference-repos/UniXNU fetch --depth 1 -q https://github.com/UniXNU/UniXNU.git "$UNIXNU_SHA"
-          git -C reference-repos/UniXNU checkout -q FETCH_HEAD
-          test "$(git -C reference-repos/UniXNU rev-parse HEAD)" = "$UNIXNU_SHA"
+          git init -q hot/reference-repos/UniXNU
+          git -C hot/reference-repos/UniXNU fetch --depth 1 -q https://github.com/UniXNU/UniXNU.git "$UNIXNU_SHA"
+          git -C hot/reference-repos/UniXNU checkout -q FETCH_HEAD
+          test "$(git -C hot/reference-repos/UniXNU rev-parse HEAD)" = "$UNIXNU_SHA"
 
           # raphael's Turnip 0110 BO lifetime fix (the pinned upstream only carries 0100).
           cp "$GITHUB_WORKSPACE/gpu/patches/0110-bo-finish-clears-under-lock.patch" hot/phone/turnip/patches/
