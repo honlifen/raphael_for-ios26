@@ -1,0 +1,40 @@
+version = 1
+[boot]
+timeout = -1
+default = "reset"
+rotate = 0
+[ui]
+title = "Raphael V56 GPU XNU"
+[[entry]]
+id = "gpu_console_stage"
+title = "GPU console (staging)"
+type = "xnu"
+path = "RAP.BIN"
+initrd = "ROOT.HFS"
+args = "-v window-auto=0 debug=0xc serial=3 cpus=8 keepsyms=1 -noprogress rd=ufsroot0 ufsrw=1 rootrw=1 gic_timer_irq=19 cs_integrity_skip=1 fips_mode=0x44 unentitled_ios_sim_launch=1 ignition_level=1 wdt_test=no_user_checkin launchd_unsecure_cache=1 wdt=-1 sweetfb_noconsole=0 sweetfb_native=0 sweetrtcoff=1797699360 sweetfb_direct=1 sweetfb_hz=60 sweetiolog=- sweetgpu=1 hotmtl=2 sweetgpufreq=6 sweetusb=2 sweetusbframes=0 flamecpufreq=3 rmxtouchdelay=2 flamereboot=0 cont_splash=1 sweetfb_ignorepower=1 sweetfb_mdsspower=0 sweetfb_freeze=0 sweetfb_nogpu=1 sweetfb_paint=0000000000 sweetfb_pixlog=1 sweetfb_clock=0 sweetfb_kick=0 sweetfb_dsiwatch=1 sweetfb_revote=1 sweetfb_fwflip=0 sweetfb_dsikick=15 sweetfb_push=0 sweetfb_pinit=0 sweetfb_wake=1 sweetfb_arm=0 sweetfb_pfifoloop=0 sweetfb_pfifon=1 sweetfb_pfifobg=2000 sweetfb_pwr=1 rmxhaptic=0 sweetpanelh=2340 raptouch=1 sweetusblog=1 sweetfb_logical_h=2436 sweet-blob=0x800000 sweetfb_gpustage=1"
+[[entry]]
+id = "gpu_console_direct"
+title = "GPU console (direct)"
+type = "xnu"
+path = "RAP.BIN"
+initrd = "ROOT.HFS"
+args = "-v window-auto=0 debug=0xc serial=3 cpus=8 keepsyms=1 -noprogress rd=ufsroot0 ufsrw=1 rootrw=1 gic_timer_irq=19 cs_integrity_skip=1 fips_mode=0x44 unentitled_ios_sim_launch=1 ignition_level=1 wdt_test=no_user_checkin launchd_unsecure_cache=1 wdt=-1 sweetfb_noconsole=0 sweetfb_native=0 sweetrtcoff=1797699360 sweetfb_direct=1 sweetfb_hz=60 sweetiolog=- sweetgpu=1 hotmtl=2 sweetgpufreq=6 sweetusb=2 sweetusbframes=0 flamecpufreq=3 rmxtouchdelay=2 flamereboot=0 cont_splash=1 sweetfb_ignorepower=1 sweetfb_mdsspower=0 sweetfb_freeze=0 sweetfb_nogpu=1 sweetfb_paint=0000000000 sweetfb_pixlog=1 sweetfb_clock=0 sweetfb_kick=0 sweetfb_dsiwatch=1 sweetfb_revote=1 sweetfb_fwflip=0 sweetfb_dsikick=15 sweetfb_push=0 sweetfb_pinit=0 sweetfb_wake=1 sweetfb_arm=0 sweetfb_pfifoloop=0 sweetfb_pfifon=1 sweetfb_pfifobg=2000 sweetfb_pwr=1 rmxhaptic=0 sweetpanelh=2340 raptouch=1 sweetusblog=1 sweetfb_logical_h=2436 sweet-blob=0x800000 sweetfb_gpukick=1"
+[[entry]]
+id = "gpu_quiet_stage"
+title = "GPU quiet (staging)"
+type = "xnu"
+path = "RAP.BIN"
+initrd = "ROOT.HFS"
+args = "window-auto=0 debug=0xc serial=3 cpus=8 keepsyms=1 -noprogress rd=ufsroot0 ufsrw=1 rootrw=1 gic_timer_irq=19 cs_integrity_skip=1 fips_mode=0x44 unentitled_ios_sim_launch=1 ignition_level=1 wdt_test=no_user_checkin launchd_unsecure_cache=1 wdt=-1 sweetfb_noconsole=1 sweetfb_native=0 sweetrtcoff=1797699360 sweetfb_direct=1 sweetfb_hz=60 sweetiolog=- sweetgpu=1 hotmtl=2 sweetgpufreq=6 sweetusb=2 sweetusbframes=0 flamecpufreq=3 rmxtouchdelay=2 flamereboot=0 cont_splash=1 sweetfb_ignorepower=1 sweetfb_mdsspower=0 sweetfb_freeze=0 sweetfb_nogpu=1 sweetfb_paint=0000000000 sweetfb_pixlog=1 sweetfb_clock=0 sweetfb_kick=0 sweetfb_dsiwatch=1 sweetfb_revote=1 sweetfb_fwflip=0 sweetfb_dsikick=15 sweetfb_push=0 sweetfb_pinit=0 sweetfb_wake=1 sweetfb_arm=0 sweetfb_pfifoloop=0 sweetfb_pfifon=1 sweetfb_pfifobg=2000 sweetfb_pwr=1 rmxhaptic=0 sweetpanelh=2340 raptouch=1 sweetusblog=1 sweetfb_logical_h=2436 sweet-blob=0x800000 sweetfb_gpustage=1"
+[[entry]]
+id = "cpu_quiet"
+title = "CPU quiet"
+type = "xnu"
+path = "RAP.BIN"
+initrd = "ROOT.HFS"
+args = "window-auto=0 debug=0xc serial=3 cpus=8 keepsyms=1 -noprogress rd=ufsroot0 ufsrw=1 rootrw=1 gic_timer_irq=19 cs_integrity_skip=1 fips_mode=0x44 unentitled_ios_sim_launch=1 ignition_level=1 wdt_test=no_user_checkin launchd_unsecure_cache=1 wdt=-1 sweetfb_noconsole=1 sweetfb_native=0 sweetrtcoff=1797699360 sweetfb_direct=1 sweetfb_hz=60 sweetiolog=- sweetgpu=0 hotmtl=0 sweetusb=2 sweetusbframes=0 flamecpufreq=3 rmxtouchdelay=2 flamereboot=0 cont_splash=1 sweetfb_ignorepower=1 sweetfb_mdsspower=0 sweetfb_freeze=0 sweetfb_nogpu=1 sweetfb_paint=0000000000 sweetfb_pixlog=1 sweetfb_clock=0 sweetfb_kick=0 sweetfb_dsiwatch=1 sweetfb_revote=1 sweetfb_fwflip=0 sweetfb_dsikick=15 sweetfb_push=0 sweetfb_pinit=0 sweetfb_wake=1 sweetfb_arm=0 sweetfb_pfifoloop=0 sweetfb_pfifon=1 sweetfb_pfifobg=2000 sweetfb_pwr=1 rmxhaptic=0 sweetpanelh=2340 raptouch=1 sweetusblog=1 sweetfb_logical_h=2436 sweet-blob=0x800000"
+[[entry]]
+id = "reset"
+title = "Restart"
+type = "action"
+action = "reset"

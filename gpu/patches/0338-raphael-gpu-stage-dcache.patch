@@ -1,0 +1,15 @@
+--- a/bsd/dev/sweet_gpu.c
++++ b/bsd/dev/sweet_gpu.c
+@@ -994,6 +994,12 @@
+ 		uint64_t off = (uint64_t)(dy + y) * src_stride + (uint64_t)dx * 4;
+ 		memcpy(dstp + (uint64_t)(dy + y) * dst_stride + (uint64_t)dx * 4, stagep + off, (size_t)dw * 4);
+ 	}
++	/* 0338: the DPU scans fPixels directly, so clean the copied rows to PoC.
++	 * Without this the CPU's write-back cache can keep the latest frame private
++	 * and the panel scans stale lines (raphael 0348 white-noise bands). */
++	uint64_t dfirst = (uint64_t)dy * dst_stride + (uint64_t)dx * 4;
++	uint64_t dlast = (uint64_t)(dy + dh - 1) * dst_stride + (uint64_t)(dx + dw) * 4;
++	clean_dcache64((addr64_t)(uintptr_t)(dstp + dfirst), (unsigned)(dlast - dfirst), FALSE);
+ }
+ 
+ /* 0333: called every vsync tick (non-blocking): copy any staging frame whose fence has landed into
