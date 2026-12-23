@@ -2,6 +2,13 @@
 
 > 只写有源码/构建/设备日志支持的事实。尚未做的硬件测试明确标为「待验证」。
 
+## 0. 2026-12-23 11:15 V56 staging 首次实测（重大进展）
+
+- 菜单1 `GPU console (staging)`（0338+0339 内核，sweetfb_gpustage=1，8-bit CA 偏好 + libhot_sysfix）→ 不再重启，进入 SpringBoard 桌面（用户录屏 69s，`report/v59-v56-staging-ok.mp4`）。
+- 成功：gmu 7 firmware blocks → init result babeface BOOTED, hfi_ctrl 1 → zap auth and reset rc 0 → bring-up done in 205 ms → pool peak 73 MB → SWEET MTL v2 method 1/15/2/3/13/5/6/8/14/4/16 → `SWEET FB: 5s: 91 swaps (18.2 fps), 91 panel copies, avg copy 1366 us`（其他 5s 段: 7.8/8.8/6.0/1.2 fps, avg copy 1366–9599 us）。
+- 仍未好：部分图标空白（TV/Wallet/Maps 等），顶部 widget "Waiting..."，液态玻璃仅一点效果。0339 抓到 SpringBoard 仍在建 10-bit `b3a8` (0x62336138) 2-plane 448x256 surface（id 64）及 128x128 `0x52476841`(RGhA) bpe8 surface；backboardd 主面 1125x2436 BGRA8 正常。推测剩余黑图标与这些未 remap 的 10-bit 面相关。
+- 下一步 V57：V56 + `sweetsurf10=2`（所有进程 10-bit→单 plane BGRA），sha `993ef288…d0e6`，待 fastboot boot。
+
 ## 1. 当前设备状态（最近一次实测）
 
 - 稳定 boot：`raphael-v54-entry.img`（sha256 `fd9d0951…24e82`）→ 桌面 + Wi-Fi 可用（CPU 绘制，`sweetgpu=0 hotmtl=0`）。
