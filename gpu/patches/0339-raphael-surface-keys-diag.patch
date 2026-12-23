@@ -1,0 +1,41 @@
+--- a/iokit/Kernel/arm/SweetSurface.cpp
++++ b/iokit/Kernel/arm/SweetSurface.cpp
+@@ -36,7 +36,9 @@
+ #include <IOKit/system.h>
+ #include <libkern/c++/OSArray.h>
+ #include <libkern/c++/OSDictionary.h>
++#include <libkern/c++/OSCollectionIterator.h>
+ #include <libkern/c++/OSNumber.h>
++#include <libkern/c++/OSString.h>
+ #include <libkern/c++/OSUnserialize.h>
+ #include <sys/proc.h>
+ 
+@@ -882,6 +884,28 @@
+ 	if (ret != kIOReturnSuccess || sweet_surface_creates_logged < 64) {
+ 		char name[32];
+ 		proc_selfname(name, sizeof(name));
++		/* 0339: record the creation dictionary keys.  A surface that is
++		 * memoryless or has an unexpected pixel format is the first thing
++		 * to check when CA::OGL::Context::push_surface asserts at
++		 * ogl-context.cpp:1186 (found != slist->end()). */
++		OSCollectionIterator *kit = OSCollectionIterator::withCollection(props);
++		if (kit != NULL) {
++			const OSString *key;
++			while ((key = (const OSString *)kit->getNextObject()) != NULL) {
++				const char *k = key->getCStringNoCopy();
++				OSObject *v = props->getObject(key);
++				if (OSDynamicCast(OSNumber, v) != NULL) {
++					IOLog("SWEET SURF: %s key %s = %llu\n", name, k ? k : "?",
++					    (unsigned long long)((OSNumber *)v)->unsigned64BitValue());
++				} else if (OSDynamicCast(OSData, v) != NULL) {
++					IOLog("SWEET SURF: %s key %s = data(%u)\n", name, k ? k : "?",
++					    (unsigned)((OSData *)v)->getLength());
++				} else {
++					IOLog("SWEET SURF: %s key %s = other\n", name, k ? k : "?");
++				}
++			}
++			kit->release();
++		}
+ 		sweet_surface_creates_logged++;
+ 		IOLog("SWEET SURF: %s create id %u %ux%u fmt 0x%x bpe %u bpr %u planes %u size %u keys %u -> 0x%x\n",
+ 		    name, s->id, s->width, s->height, s->pixelFormat, s->bytesPerElement,

@@ -29,6 +29,7 @@ V51 没有启用 `sweetfb_gpustage=1` 或 `sweetfb_gpukick=1`：它走的是 dir
 - 0333：`A6_POOL_SIZE` 16→32 MiB；两个 staging 槽（0x600000 / 0x1000000，各 0xA00000）；`sweet_gpu_stage_flush()` 在 vsync 异步拷贝 fence 已完成的槽；`sweet_gpu_present()` 在复用槽时只等待两帧前提交的 fence。
 - 0334：GPU reset 时取消 pending staging 帧；flush 在 `memcpy` 期间释放 `sweet_gpu_lock`；CPU fallback 取消 pending；`presentGPU()` 入队前先 flush 已完成的 staging 帧。
 - **缺口 1（已写补丁 0338）**：`stage_copy_one()` 只对 GPU 写入的 staging 源做 `flush_dcache64(..., FALSE)`（clean+invalidate），`memcpy` 到 `fPixels` 后没有对目标做 dcache clean。上游 raphael 0348 用“staging memcpy 后目标 dcache clean”修白噪点带。0338 在 memcpy 后对目标行范围调用 `clean_dcache64`，需重建内核后验证。
+- **诊断 0339**：`SweetSurface.cpp` 在创建前 64 个 surface 时打印 IOSurface 属性字典的 key/value，用于判断触发 `push_surface` 的 surface 是否 memoryless、像素格式/属性是否异常；只增加日志，不改变行为。
 - **风险 2（未改）**：`DISPLAY_STAGE_STRIDE=0xA00000` 对 1080×2340、4352 pitch 足够（10,183,680B < 10,485,760B），但如果 `sweetpanelh` 变成 2436，单个槽会溢出到下一槽；后续可把 stride 改 0xB00000 并保持总池 < 32 MiB。
 
 ## 4. GPU 上电/GMU/HFI/SQE/SMMU/命令环/fence 审计（源码 + V51 日志）
