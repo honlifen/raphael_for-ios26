@@ -1,0 +1,26 @@
+--- bsd/kern/bsd_init.c	2026-12-23 08:41:05.490746813 +0800
++++ /tmp/bsd_init.c.new	2026-12-24 14:21:11.457925170 +0800
+@@ -1139,6 +1139,13 @@
+ 	bsd_init_kprintf("bsd_do_post - done");
+ 
+ #if defined(ARM64_BOARD_CONFIG_SWEET)
++	{
++		int diag_rooted = bsd_rooted_ramdisk();
++		void *diag_mp = (void *)mountlist.tqh_first;
++		unsigned int diag_flags = mountlist.tqh_first ? mountlist.tqh_first->mnt_flag : 0;
++		printf("SWEETDIAG: pre-blob rooted=%d mountnull=%d mntflags=0x%x rdonly=%d\n",
++		    diag_rooted, diag_mp == NULL, diag_flags, (diag_flags & MNT_RDONLY) != 0);
++	}
+ 	if (!bsd_rooted_ramdisk() && mountlist.tqh_first != NULL &&
+ 	    !(mountlist.tqh_first->mnt_flag & MNT_RDONLY)) {
+ 		extern int sweet_ensure_dir_mode(const char *path, mode_t mode);
+@@ -1153,7 +1160,9 @@
+ 		}
+ 		(void)sweet_ensure_dir_mode("/private/var/local", 0777);
+ 		sweet_apply_overlay();
++		printf("SWEETDIAG: calling sweet_apply_blob\n");
+ 		sweet_apply_blob();
++		printf("SWEETDIAG: after sweet_apply_blob\n");
+ 		sweet_apps_layout();
+ 		sweet_files_start();
+ 		int e1 = sweet_ensure_dir_mode("/private/var/local", 0777);
