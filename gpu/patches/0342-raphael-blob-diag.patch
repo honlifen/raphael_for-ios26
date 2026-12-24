@@ -1,5 +1,5 @@
---- bsd/kern/bsd_init.c	2026-12-23 08:41:05.490746813 +0800
-+++ /tmp/bsd_init.c.new	2026-12-24 14:21:11.457925170 +0800
+--- a/bsd/kern/bsd_init.c
++++ b/bsd/kern/bsd_init.c
 @@ -1139,6 +1139,13 @@
  	bsd_init_kprintf("bsd_do_post - done");
  

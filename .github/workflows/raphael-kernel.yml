@@ -718,7 +718,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/gpu/patches/0341-raphael-hfs-erange-diag.patch" .
           test "$(shasum -a 256 0341-raphael-hfs-erange-diag.patch | awk '{print $1}')" = "cc2f0da416beecd30509f72794f7e2c2e26b38b7af12a7326b02a6cd938d1457"
           cp "$GITHUB_WORKSPACE/gpu/patches/0342-raphael-blob-diag.patch" .
-          test "$(shasum -a 256 0342-raphael-blob-diag.patch | awk '{print $1}')" = "c9a657a0a405815b5d188c2482b00b9debf28e64985555b4d85eae8642f81203"
+          test "$(shasum -a 256 0342-raphael-blob-diag.patch | awk '{print $1}')" = "295348f93608ce1bf17ba0529c8f9494791f1085ed88343c3bb0475d154f3e26"
       - name: Fetch build script
         run: |
           git init -q dxb
