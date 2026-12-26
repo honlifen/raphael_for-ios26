@@ -727,7 +727,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/gpu/patches/0402-raphael-cpu-trace.patch" .
           echo "e0e191c48d620a1dfea00071bf67d453fd41d2c0c003858de5659440414ef0c0  0402-raphael-cpu-trace.patch" | shasum -a 256 -c -
           cp "$GITHUB_WORKSPACE/gpu/patches/0403-raphael-gpuflip.patch" .
-          echo "12024fa071ad237cb01e5dd5e26621864b3300119baa217ceae3b8ee4853a524  0403-raphael-gpuflip.patch" | shasum -a 256 -c -
+          echo "e5d85f4085c51d9654b43e2980378d3ad72a8ef1c0f536b9463759bc8f06840f  0403-raphael-gpuflip.patch" | shasum -a 256 -c -
       - name: Fetch build script
         run: |
           git init -q dxb

@@ -403,22 +403,13 @@
 +		unsigned bytes = dh * src_stride;
 +		flush_dcache64((addr64_t)(uintptr_t)(stagep + off), bytes, FALSE);
 +		memcpy(dstp + off, stagep + off, bytes);
-+		flush_dcache64((addr64_t)(uintptr_t)(dstp + off), bytes, FALSE);
++		clean_dcache64((addr64_t)(uintptr_t)(dstp + off), bytes, FALSE);
 +		return;
 +	}
  	uint64_t first = (uint64_t)dy * src_stride + (uint64_t)dx * 4;
  	uint64_t last = (uint64_t)(dy + dh - 1) * src_stride + (uint64_t)(dx + dw) * 4;
  	flush_dcache64((addr64_t)(uintptr_t)(stagep + first), (unsigned)(last - first), FALSE);
-@@ -994,23 +1273,136 @@
- 		uint64_t off = (uint64_t)(dy + y) * src_stride + (uint64_t)dx * 4;
- 		memcpy(dstp + (uint64_t)(dy + y) * dst_stride + (uint64_t)dx * 4, stagep + off, (size_t)dw * 4);
- 	}
-+	if (low_stage_ok) {
-+		uint64_t start = (uint64_t)dy * dst_stride + (uint64_t)dx * 4;
-+		uint64_t end = (uint64_t)(dy + dh - 1) * dst_stride + (uint64_t)(dx + dw) * 4;
-+		flush_dcache64((addr64_t)(uintptr_t)(dstp + start), (unsigned)(end - start), FALSE);
-+	}
- }
+@@ -1004,19 +1283,127 @@
  
  /* 0333: called every vsync tick (non-blocking): copy any staging frame whose fence has landed into
   * the panel buffer, in submission order. If the newest frame is not done yet it stays pending and
@@ -550,7 +541,7 @@
  			if (stage_pend[i].valid && (pick < 0 || stage_pend[i].seq < stage_pend[pick].seq)) {
  				pick = (int)i;
  			}
-@@ -1028,14 +1420,15 @@
+@@ -1034,14 +1421,15 @@
  		 * submissions are not blocked behind it. present/flush are serialized by fPresentLock. */
  		lck_mtx_unlock(&sweet_gpu_lock);
  		stage_copy_one((uint32_t)pick, &sp, dst, dst_stride, sp.src_stride);
@@ -569,7 +560,7 @@
  		if (stage_stat_n >= 300) {
  			uint64_t total_ns;
  			absolutetime_to_nanoseconds(stage_stat_abs, &total_ns);
-@@ -1049,10 +1442,11 @@
+@@ -1055,10 +1443,11 @@
  
  /* 0334: drop pending staging frames (after a GPU reset or before the CPU path redraws the panel). */
  void
