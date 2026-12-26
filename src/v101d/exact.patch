@@ -1,0 +1,26 @@
+--- a/crates/metal2vulkan-runtime/src/memory.rs
++++ b/crates/metal2vulkan-runtime/src/memory.rs
+@@ -1386,10 +1386,21 @@
+                 return Ok(placement);
+             }
+         }
+-        match maker.make(device, type_index, block_size, addressed) {
++        // v101d B: one smaller dedicated image on device OOM only.
++        let mut actual = block_size;
++        let mut own = dedicated;
++        let mut result = maker.make(device, type_index, block_size, addressed);
++        if matches!(&result, Err(Error::OutOfMemory(MemoryKind::Device)))
++            && holds == Holds::Images && !dedicated && block_size == 24 << 20
++        {
++            actual = size;
++            own = true;
++            result = maker.make(device, type_index, actual, addressed);
++        }
++        match result {
+             Ok(block) => {
+                 let mut memory = lock(memory);
+-                let index = memory.add_block(pool, block, block_size, dedicated, size);
++                let index = memory.add_block(pool, block, actual, own, size);
+                 return Ok(memory.placement(pool, index, 0, size, addressed.is_some()));
+             }
+             Err(error @ Error::OutOfMemory(_)) => failure = error,

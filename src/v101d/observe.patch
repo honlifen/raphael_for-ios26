@@ -1,0 +1,50 @@
+--- a/crates/metal2vulkan-runtime/src/memory.rs
++++ b/crates/metal2vulkan-runtime/src/memory.rs
+@@ -1347,6 +1347,15 @@
+     )
+ }
+ 
++// Diagnostic only. One line at counts 1, 2, 4, ... per process and path.
++fn note_oom(path: &str, counter: &std::sync::atomic::AtomicU64, size: u64) {
++    use std::io::Write;
++    let count = counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed).wrapping_add(1);
++    if count.is_power_of_two() {
++        let _ = writeln!(std::io::stderr(), "v101d {path} count={count} bytes={size}");
++    }
++}
++
+ /// [`allocate`], in a block with a buffer of addresses where `addressed` gives the counts of the
+ /// buffers of addresses made, of the blocks that hold `holds`, pooled or in a block of its own
+ /// as `fit` says. A new block is made with `memory`'s lock released: the device's other threads'
+@@ -1396,6 +1405,14 @@
+             Err(error) => return Err(error),
+         }
+     }
++    if matches!(&failure, Error::OutOfMemory(MemoryKind::Device)) {
++        static IMAGES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++        static BUFFERS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++        match holds {
++            Holds::Images => note_oom("image-final", &IMAGES, size),
++            Holds::Buffers => note_oom("buffer-final", &BUFFERS, size),
++        }
++    }
+     Err(failure)
+ }
+ 
+@@ -1420,8 +1437,14 @@
+     };
+     for pool in lacking {
+         let addressed = (pool.0 == Holds::Buffers).then_some(counts);
+-        let Ok(block) = maker.make(device, pool.1, maker.block_bytes, addressed) else {
+-            continue;
++        let block = match maker.make(device, pool.1, maker.block_bytes, addressed) {
++            Ok(block) => block,
++            Err(Error::OutOfMemory(MemoryKind::Device)) => {
++                static PREP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++                note_oom("prewarm", &PREP, maker.block_bytes);
++                continue;
++            }
++            Err(_) => continue,
+         };
+         let mut memory = lock(memory);
+         if memory

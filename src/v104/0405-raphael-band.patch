@@ -1,0 +1,72 @@
+--- a/bsd/dev/sweet_gpu.c
++++ b/bsd/dev/sweet_gpu.c
+@@ -1253,6 +1253,53 @@
+ 
+ /* 0333: copy one finished staging slot into the panel buffer. Called with sweet_gpu_lock held.
+  * The GPU wrote memory: invalidate the CPU's stage cache lines before reading. */
++/* R104: full panel only, after stage cache invalidation. No pixel values logged. */
++static bool
++rap_band(const uint8_t *base, uint32_t stride)
++{
++    unsigned light = 0, dark = 0, bottom = 0;
++    for (unsigned y = 48; y < 2300; y += 32) {
++        unsigned black = 0, white = 0;
++        for (unsigned x = 108; x < 1080; x += 216) {
++            const uint8_t *p = base + y * stride + x * 4;
++            black += p[0] < 24 && p[1] < 24 && p[2] < 24;
++            white += p[0] > 160 && p[1] > 160 && p[2] > 160;
++        }
++        if (white >= 4) {
++            if (dark >= 4 && ++bottom >= 3) {
++                return true;
++            }
++            if (dark < 4) {
++                dark = 0;
++                light++;
++            }
++        } else if (black >= 4 && light >= 3) {
++            dark++;
++            bottom = 0;
++        } else {
++            light = dark = bottom = 0;
++        }
++    }
++    return false;
++}
++
++static void
++rap_check_band(const struct sweet_stage_pending *sp, const uint8_t *stage,
++    uint32_t pitch, const uint8_t *dst, uint32_t stride)
++{
++    static unsigned last, reports;
++    if (sp->dx || sp->dy || sp->dw != 1080 || sp->dh != 2340 ||
++        panel_w != 1080 || panel_h != 2340 || !rap_probe_enabled || rp.phase || rp.passed) {
++        return;
++    }
++    unsigned flags = (unsigned)rap_band(stage, pitch) | ((unsigned)rap_band(dst, stride) << 1);
++    if ((flags != last || reports == 0) && reports < 128) {
++        a6_log("R104 band=%u seq=%u\n", flags, sp->seq);
++        last = flags;
++        reports++;
++    }
++}
++
+ static void
+ stage_copy_one(uint32_t si, const struct sweet_stage_pending *sp, uintptr_t dst,
+ 	uint32_t dst_stride, uint32_t src_stride)
+@@ -1269,6 +1316,7 @@
+ 		unsigned bytes = dh * src_stride;
+ 		flush_dcache64((addr64_t)(uintptr_t)(stagep + off), bytes, FALSE);
+ 		memcpy(dstp + off, stagep + off, bytes);
++		rap_check_band(sp, stagep, src_stride, dstp, dst_stride);
+ 		clean_dcache64((addr64_t)(uintptr_t)(dstp + off), bytes, FALSE);
+ 		return;
+ 	}
+@@ -1284,6 +1332,7 @@
+ 	 * and the panel scans stale lines (raphael 0348 white-noise bands). */
+ 	uint64_t dfirst = (uint64_t)dy * dst_stride + (uint64_t)dx * 4;
+ 	uint64_t dlast = (uint64_t)(dy + dh - 1) * dst_stride + (uint64_t)(dx + dw) * 4;
++	rap_check_band(sp, stagep, src_stride, dstp, dst_stride);
+ 	clean_dcache64((addr64_t)(uintptr_t)(dstp + dfirst), (unsigned)(dlast - dfirst), FALSE);
+ }
+ 

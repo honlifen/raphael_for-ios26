@@ -1,0 +1,67 @@
+--- a/bsd/dev/sweet_gpu.c
++++ b/bsd/dev/sweet_gpu.c
+@@ -1285,11 +1285,13 @@
+ 
+ /* First fit: the physical address of `bytes` (rounded to 16 KB), zeroing is the caller's. 0 = ok. */
+ int sweet_gpu_pool_try_alloc(uint64_t bytes, uint64_t *pa);
+-int
+-sweet_gpu_pool_try_alloc(uint64_t bytes, uint64_t *pa)
++static int
++raphael_pool_attempt(uint64_t bytes, uint64_t *pa, bool final)
+ {
+ 	uint64_t size = (bytes + GPOOL_UNIT - 1) & ~(GPOOL_UNIT - 1);
+ 	int rc = -1;
++    uint64_t largest = 0, available = 0, used = 0;
++    uint32_t holes = 0;
+ 	lck_mtx_lock(&sweet_gpool_lock);
+ 	if (!gpool_ready) {
+ 		for (unsigned i = 0; i < sizeof(gpool_ranges) / sizeof(gpool_ranges[0]); i++) {
+@@ -1328,23 +1330,36 @@
+ 		}
+ 		rc = 0;
+ 	}
+-	lck_mtx_unlock(&sweet_gpool_lock);
+-	return rc;
++    if (rc && final) {
++        gpool_failures++;
++        used = gpool_used;
++        holes = gpool_nfree;
++        for (uint32_t i = 0; i < holes; i++) {
++            uint64_t span = gpool_free[i].size;
++            available += span;
++            if (span > largest) {
++                largest = span;
++            }
++        }
++    }
++    lck_mtx_unlock(&sweet_gpool_lock);
++    if (rc && final) {
++        a6_log("pool: no %llu bytes free (%llu MB in use) free_bytes=%llu largest=%llu holes=%u\n",
++            size, used >> 20, available, largest, holes);
++    }
++    return rc;
++}
++
++int
++sweet_gpu_pool_try_alloc(uint64_t bytes, uint64_t *pa)
++{
++    return raphael_pool_attempt(bytes, pa, false);
+ }
+ 
+ int
+ sweet_gpu_pool_alloc(uint64_t bytes, uint64_t *pa)
+ {
+-	if (sweet_gpu_pool_try_alloc(bytes, pa) == 0) {
+-		return 0;
+-	}
+-	uint64_t size = (bytes + GPOOL_UNIT - 1) & ~(GPOOL_UNIT - 1);
+-	lck_mtx_lock(&sweet_gpool_lock);
+-	gpool_failures++;
+-	uint64_t used = gpool_used;
+-	lck_mtx_unlock(&sweet_gpool_lock);
+-	a6_log("pool: no %llu bytes free (%llu MB in use)\n", size, used >> 20);
+-	return -1;
++    return raphael_pool_attempt(bytes, pa, true);
+ }
+ 
+ void

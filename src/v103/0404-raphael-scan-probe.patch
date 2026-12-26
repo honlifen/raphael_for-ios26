@@ -1,0 +1,557 @@
+--- a/bsd/dev/sweet_gpu.c
++++ b/bsd/dev/sweet_gpu.c
+@@ -58,8 +58,7 @@
+ int sweet_gpu_stage_enabled(void);
+ void sweet_gpu_stage_flush(uintptr_t dst, uint32_t dst_stride, int at_vsync);
+ void sweet_gpu_stage_cancel(uintptr_t dst, uint32_t dst_stride);
+-void sweet_gpu_panel_anchor(uint64_t fb_pa, uint32_t fb_pitch);
+-int sweet_gpu_gpuflip_enabled(void);
++int sweet_gpu_probe(uint32_t step, uint64_t pa, uint32_t pitch);
+ int sweet_gpu_map_user(uint64_t *iova_out, const uint64_t *pages, uint32_t npages, uint32_t page_size);
+ int sweet_gpu_submit_user(uint64_t ib_iova, uint32_t dwords, uint32_t timeout_ms, uint32_t *fence_out);
+ 
+@@ -85,7 +84,7 @@
+ static uint64_t low_stage_pa[LOW_STAGE_SLOTS];
+ static uint64_t low_stage_iova[LOW_STAGE_SLOTS];
+ static uint32_t low_stage_alloc_n;
+-static bool low_stage_ok, rap_flip_requested;
++static bool low_stage_ok, rap_probe_enabled;
+ _Static_assert(A6_FB_PA + LOW_STAGE_SIZE == LOW_STAGE_PA_BASE &&
+     LOW_STAGE_PA_BASE + LOW_STAGE_SLOTS * LOW_STAGE_SIZE <= 0x9e400000ULL &&
+     4352ULL * 2340 <= LOW_STAGE_SIZE, "Raphael display reservation");
+@@ -364,9 +363,9 @@
+ 	PE_parse_boot_argn("raptouch", &touch, sizeof(touch));
+ 	PE_parse_boot_argn("sweetfb_gpustage", &stage, sizeof(stage));
+ 	PE_parse_boot_argn("sweetfb_nogpu", &nogpu, sizeof(nogpu));
+-	bool request_low = (opt == 1 || opt == 2) && panel == 2340 &&
++	bool request_low = (opt == 3 || opt == 2) && panel == 2340 &&
+ 	    touch == 1 && stage == 1 && nogpu == 0;
+-	rap_flip_requested = request_low && opt == 1;
++	rap_probe_enabled = request_low && opt == 3;
+ 	for (uint32_t i = 0; request_low && i < LOW_STAGE_SLOTS; i++) {
+ 		uint64_t lpa = LOW_STAGE_PA_BASE + (uint64_t)i * LOW_STAGE_SIZE;
+ 		vm_offset_t lva = ml_io_map_unmappable((vm_offset_t)lpa, (vm_size_t)LOW_STAGE_SIZE,
+@@ -724,14 +723,6 @@
+ }
+ 
+ static uint64_t
+-stage_slot_pa(uint32_t si)
+-{
+-	if (low_stage_ok)
+-		return low_stage_pa[si & (LOW_STAGE_SLOTS - 1u)];
+-	return gpu.pool_pa + DISPLAY_STAGE_OFF + (uint64_t)si * DISPLAY_STAGE_STRIDE;
+-}
+-
+-static uint64_t
+ stage_slot_iova(uint32_t si)
+ {
+ 	if (low_stage_ok)
+@@ -845,126 +836,166 @@
+ 	return stage;
+ }
+ 
+-static void stage_copy_one(uint32_t si, const struct sweet_stage_pending *sp,
+-	uintptr_t dst, uint32_t dst_stride, uint32_t src_stride);
+-
+-/* Raphael opt-in. Mode 2 uses the same low slots but copies into fPixels. */
+-static uint32_t rap_ticks, rap_copies, rap_latches;
+-static bool panel_pending, panel_count_latch;
++/* R103: one explicit probe at a time. All state is serialized by sweet_gpu_lock.
++ * Copy mode never changes scanout. Keep slot 0 out of circulation until the
++ * original source has been read back on two further vsync callbacks. */
++static uint32_t rap_ticks, rap_copies;
++enum rap_phase { RP_IDLE, RP_START, RP_CHECK, RP_RETURN, RP_SETTLE, RP_STOP };
++static struct {
++	enum rap_phase phase;
++	uint32_t step, passed, age, stable, route, pitch;
++	bool reserved, failed;
++} rp;
++
++#define RP_PIPE SSPP_VIG(0)
++#define RP_ADDR (RP_PIPE + 0x14)
++#define RP_STRIDE (RP_PIPE + SSPP_YSTRIDE0)
++#define RP_ROUTE (MDP + 0x2000)
++#define RP_FLUSH ((1u << 17) | 1u)
+ 
+-static bool
+-panel_busy_locked(void)
++int
++sweet_gpu_probe(uint32_t step, uint64_t pa, uint32_t pitch)
+ {
+-	if (!panel_pending) {
+-		return false;
+-	}
+-	if (a6_rd(CTL0_FLUSH) & 3u) {
+-		return true;
++	if (!rap_probe_enabled || !gpu_ready || !low_stage_ok ||
++	    pa != A6_FB_PA || pitch != 4320 || panel_w != 1080 || panel_h != 2340 ||
++	    step < 1 || step > 3) {
++		return -1;
+ 	}
+-	if (panel_count_latch) {
+-		rap_latches++;
++	lck_mtx_lock(&sweet_gpu_lock);
++	int rc = -1;
++	if (rp.phase == RP_IDLE && step == rp.passed + 1 && rap_ticks >= 1800 &&
++	    rap_copies >= 30 && low_stage_pa[0] == LOW_STAGE_PA_BASE && low_stage_kva[0]) {
++		rp.phase = RP_START;
++		rp.step = step;
++		rp.age = 0;
++		rp.pitch = step == 3 ? 4352 : 4320;
++		rc = 0;
+ 	}
+-	panel_pending = false;
+-	return false;
++	lck_mtx_unlock(&sweet_gpu_lock);
++	return rc;
+ }
+-static uint32_t panel_busy_ticks;
+-static bool panel_flip_ready;
+-static bool panel_flip_failed;
+-static bool panel_scan_stage;
+-static uint32_t panel_scan_slot;
+-static uint32_t panel_scan_stride;
+-static uint64_t panel_fb_pa;
+-static uint32_t panel_fb_pitch;
+-static int32_t panel_vig_disp[2];
+-static bool panel_vig1_on;
+-static uint32_t flip_frames, flip_failures;
+-static uint64_t flip_interval_abs, flip_last_abs;
+ 
+-int
+-sweet_gpu_gpuflip_enabled(void)
++static bool
++rap_match(uint32_t addr, uint32_t pitch)
+ {
+-	return rap_flip_requested && low_stage_ok;
++	return a6_rd(RP_ADDR) == addr && a6_rd(RP_STRIDE) == pitch &&
++	    a6_rd(RP_ROUTE) == rp.route && a6_rd(RP_PIPE + 0x30) == 0x237ff &&
++	    a6_rd(RP_PIPE) == ((2340u << 16) | 1080u) && a6_rd(RP_PIPE + 8) == 0;
+ }
+ 
+-static bool
+-panel_flip_set_locked(uint64_t pa, uint32_t stride)
++static void
++rap_stop(const char *reason)
+ {
+-	bool target = (pa == panel_fb_pa && stride == panel_fb_pitch) ||
+-	    ((pa == low_stage_pa[0] || pa == low_stage_pa[1]) && stride == 4352);
+-	if (!target || !panel_flip_ready || pa == 0 || (pa & 3) || (stride & 3) ||
+-	    stride < panel_w * 4) {
+-		return false;
+-	}
+-	uint64_t p0 = pa + (uint64_t)(int64_t)panel_vig_disp[0];
+-	uint64_t p1 = panel_vig1_on ? pa + (uint64_t)(int64_t)panel_vig_disp[1] : 0;
+-	if (p0 > 0xffffffffULL || (panel_vig1_on && p1 > 0xffffffffULL)) {
+-		return false;
+-	}
+-	/* Keep ABL's source X/Y, format, unpack, scaling and routing; move only the
+-	 * active scan pipes to the new buffer and set their strides before the flush. */
+-	a6_wr(SSPP_VIG(0) + SSPP_YSTRIDE0, stride);
+-	a6_wr(SSPP_VIG(0) + 0x14, (uint32_t)p0);
+-	if (panel_vig1_on) {
+-		a6_wr(SSPP_VIG(1) + SSPP_YSTRIDE0, stride);
+-		a6_wr(SSPP_VIG(1) + 0x14, (uint32_t)p1);
+-	}
+-	a6_wr(CTL0_FLUSH, 0x3);
+-	panel_count_latch = pa != panel_fb_pa;
+-	panel_pending = true;
+-	return true;
++	rp.phase = RP_STOP;
++	rp.failed = true;
++	a6_log("R103 stop step=%u reason=%s reserved=%u\n", rp.step, reason, (unsigned)rp.reserved);
+ }
+ 
+-/* Copy the currently scanned staging slot back into fPixels and return the DPU to it.
+- * Only used on the rare partial-frame / CPU-fallback path so nothing stale flashes. */
+ static void
+-panel_flip_leave_locked(uintptr_t dst, uint32_t dst_stride)
++rap_tick_locked(uintptr_t dst, uint32_t dst_stride)
+ {
+-	if (!panel_flip_ready || !panel_scan_stage) {
++	if (rp.phase == RP_IDLE || rp.phase == RP_STOP) {
+ 		return;
+ 	}
+-	struct sweet_stage_pending sync = {
+-		.dx = 0, .dy = 0, .dw = panel_w, .dh = panel_h,
+-		.src_stride = panel_scan_stride,
+-	};
+-	stage_copy_one(panel_scan_slot, &sync, dst, dst_stride, panel_scan_stride);
+-	bool restored = panel_flip_set_locked(panel_fb_pa, panel_fb_pitch);
+-	panel_scan_stage = false;
+-	a6_log("GPUFLIP leave: synced slot=%u to fb, restore=%d\n", panel_scan_slot, restored ? 1 : 0);
+-}
+-
+-void
+-sweet_gpu_panel_anchor(uint64_t fb_pa, uint32_t fb_pitch)
+-{
+-	if (!sweet_gpu_gpuflip_enabled() || panel_flip_ready || panel_flip_failed) {
++	if (!gpu_ready || dst_stride != 4320 || panel_w != 1080 || panel_h != 2340) {
++		rap_stop("state");
++		return;
++	}
++	if (a6_rd(CTL0_FLUSH) != 0) {
++		if (++rp.age >= 6) {
++			if (!rp.reserved) {
++				rap_stop("busy");
++			} else if (!rp.failed) {
++				rp.failed = true;
++				a6_log("R103 busy: retain slot until idle\n");
++			}
++		}
+ 		return;
+ 	}
+-	uint32_t v0 = a6_rd(SSPP_VIG(0) + 0x14);
+-	uint32_t v1 = a6_rd(SSPP_VIG(1) + 0x14);
+-	uint32_t s0 = a6_rd(SSPP_VIG(0) + SSPP_YSTRIDE0);
+-	uint32_t s1 = a6_rd(SSPP_VIG(1) + SSPP_YSTRIDE0);
+-	int64_t fb = (int64_t)(uint32_t)fb_pa;
+-	int64_t d0 = (int64_t)v0 - fb;
+-	bool v1_on = (v1 != 0 || s1 != 0);
+-	int64_t d1 = v1_on ? (int64_t)v1 - fb : 0;
+-	int64_t lim = (int64_t)panel_w * 4;
+-	bool ok = fb_pa == A6_FB_PA && panel_w == 1080 && panel_h == 2340 &&
+-	    (fb_pitch == 4320 || fb_pitch == 4352) && s0 == fb_pitch &&
+-	    (v0 & 3) == 0 && d0 >= 0 && d0 < lim &&
+-	    (!v1_on || (s1 == fb_pitch && (v1 & 3) == 0 && d1 >= 0 && d1 < lim));
+-	if (!ok) {
+-		panel_flip_failed = true;
+-		a6_log("GPUFLIP anchor refused fb=%08x pitch=%u vig0=%08x/%u vig1=%08x/%u v1on=%d d=%lld/%lld\n",
+-		    (uint32_t)fb_pa, fb_pitch, v0, s0, v1, s1, v1_on ? 1 : 0, d0, d1);
++	if (rp.phase == RP_START) {
++		rp.route = a6_rd(RP_ROUTE);
++		a6_log("R103 start step=%u route=%x addr=%x stride=%u fmt=%x\n", rp.step,
++		    rp.route, a6_rd(RP_ADDR), a6_rd(RP_STRIDE), a6_rd(RP_PIPE + 0x30));
++		if (!(rp.route & 7u) || (rp.route & 0x38u) || !rap_match(A6_FB_PA, 4320)) {
++			rap_stop("layout");
++			return;
++		}
++		if (rp.step != 1) {
++			if (stage_pend[0].valid || (stage_pend[0].fence &&
++			    !a6_fence_done(&gpu, stage_pend[0].fence))) {
++				if (++rp.age >= 6) {
++					rap_stop("slot");
++				}
++				return;
++			}
++			uint8_t *buf = (uint8_t *)low_stage_kva[0];
++			for (unsigned y = 0; y < 2340; y++) {
++				memcpy(buf + y * rp.pitch, (void *)(dst + y * 4320u), 4320);
++				if (rp.pitch > 4320) {
++					memset(buf + y * rp.pitch + 4320, 0, rp.pitch - 4320);
++				}
++			}
++			clean_dcache64((addr64_t)(uintptr_t)buf, 2340u * rp.pitch, FALSE);
++		}
++		if (!rap_match(A6_FB_PA, 4320) || a6_rd(CTL0_FLUSH)) {
++			rap_stop("changed");
++			return;
++		}
++		if (rp.step != 1) {
++			rp.reserved = true;
++			a6_wr(RP_ADDR, (uint32_t)LOW_STAGE_PA_BASE);
++			if (rp.step == 3) {
++				a6_wr(RP_STRIDE, rp.pitch);
++			}
++		}
++		a6_wr(CTL0_FLUSH, RP_FLUSH);
++		rp.phase = RP_CHECK;
++		rp.age = 0;
+ 		return;
+ 	}
+-	panel_fb_pa = fb_pa;
+-	panel_fb_pitch = fb_pitch;
+-	panel_vig_disp[0] = (int32_t)d0;
+-	panel_vig_disp[1] = (int32_t)d1;
+-	panel_vig1_on = v1_on;
+-	panel_flip_ready = true;
+-	a6_log("GPUFLIP anchor ok fb=%08x pitch=%u vig0=%08x/%u(+%d) vig1=%08x/%u(+%d) v1on=%d\n",
+-	    (uint32_t)fb_pa, fb_pitch, v0, s0, (int)d0, v1, s1, (int)d1, v1_on ? 1 : 0);
++	if (rp.phase == RP_CHECK) {
++		uint32_t expected = rp.reserved ? LOW_STAGE_PA_BASE : A6_FB_PA;
++		rp.failed |= !rap_match(expected, rp.pitch);
++		a6_log("R103 check step=%u addr=%x stride=%u match=%u\n", rp.step,
++		    a6_rd(RP_ADDR), a6_rd(RP_STRIDE), (unsigned)!rp.failed);
++		if (rp.reserved) {
++			uint32_t addr = a6_rd(RP_ADDR);
++			if (a6_rd(RP_ROUTE) != rp.route || (addr != A6_FB_PA && addr != LOW_STAGE_PA_BASE) ||
++			    a6_rd(CTL0_FLUSH)) {
++				rap_stop("restore-unsafe");
++				return;
++			}
++			a6_wr(RP_ADDR, (uint32_t)A6_FB_PA);
++			if (a6_rd(RP_STRIDE) != 4320) {
++				a6_wr(RP_STRIDE, 4320);
++			}
++			a6_wr(CTL0_FLUSH, RP_FLUSH);
++			rp.phase = RP_RETURN;
++			rp.age = 0;
++			return;
++		}
++	}
++	if (!rap_match(A6_FB_PA, 4320)) {
++		rap_stop("readback");
++		return;
++	}
++	if (rp.phase != RP_SETTLE) {
++		rp.phase = RP_SETTLE;
++		rp.stable = 0;
++		rp.age = 0;
++		return;
++	}
++	if (++rp.stable < 2) {
++		return;
++	}
++	rp.reserved = false;
++	if (rp.failed) {
++		rap_stop("mismatch");
++		return;
++	}
++	rp.passed = rp.step;
++	rp.phase = RP_IDLE;
++	a6_log("R103 restored step=%u readback=ok\n", rp.passed);
+ }
+ 
+ /*
+@@ -1052,35 +1083,10 @@
+ 	uint64_t stage_iova = stage_slot_iova(0);
+ 	if (stage) {
+ 		uint32_t si = stage_next & (stage_slot_count() - 1u);
+-		if (panel_scan_stage && si == panel_scan_slot) {
+-			si ^= 1u;
++		if (rp.reserved) {
++			si = 1;
+ 		}
+ 		stage_si = si;
+-		if (panel_busy_locked()) {
+-			if (panel_flip_failed) {
+-				lck_mtx_unlock(&sweet_gpu_lock);
+-				return -1;
+-			}
+-			/* Both old and new scanout must stay intact until latch. */
+-			stage_dropped++;
+-			stage_next++;
+-			lck_mtx_unlock(&sweet_gpu_lock);
+-			*out_dx = frame.dx;
+-			*out_dy = frame.dy;
+-			*out_dw = frame.dw;
+-			*out_dh = frame.dh;
+-			return 0;
+-		}
+-		panel_pending = false;
+-		if (panel_scan_stage && stage_pend[si].valid) {
+-			stage_dropped++;
+-			lck_mtx_unlock(&sweet_gpu_lock);
+-			*out_dx = frame.dx;
+-			*out_dy = frame.dy;
+-			*out_dw = frame.dw;
+-			*out_dh = frame.dh;
+-			return 0;
+-		}
+ 		if (stage_pend[si].valid) {
+ 			/* The slot is still in flight (or not flushed yet): never overwrite it. Usually this is
+ 			 * the frame from two presents ago and its fence has long landed; wait for it only then. */
+@@ -1281,125 +1287,22 @@
+ 	clean_dcache64((addr64_t)(uintptr_t)(dstp + dfirst), (unsigned)(dlast - dfirst), FALSE);
+ }
+ 
+-/* 0333: called every vsync tick (non-blocking): copy any staging frame whose fence has landed into
+- * the panel buffer, in submission order. If the newest frame is not done yet it stays pending and
+- * is picked up on a later tick; a new present only waits for a slot two frames old.
+- * 0357: with sweetfb_gpuflip=1 and a valid anchor, a finished full-panel frame is instead scanned
+- * out directly from its staging slot (no cache clean, no 10 MB memcpy); partial frames or any
+- * refused flip fall back to the copy path after syncing the displayed slot into fPixels. */
++/* Probe transitions run only from the vsync callback under both locks. */
+ void
+ sweet_gpu_stage_flush(uintptr_t dst, uint32_t dst_stride, int at_vsync)
+ {
+ 	if (!dst || !sweet_gpu_stage_enabled() || !pool_kva || dst_stride < panel_w * 4) {
+ 		return;
+ 	}
+-	if (sweet_gpu_gpuflip_enabled() && panel_flip_ready && !at_vsync) {
+-		return;	/* DPU address changes happen only at the vsync tick */
+-	}
+ 	uint64_t t0 = mach_absolute_time();
+ 	uint32_t copied = 0;
+-	bool allow_flip = at_vsync && panel_flip_ready && sweet_gpu_gpuflip_enabled();
+ 	lck_mtx_lock(&sweet_gpu_lock);
+-	if (at_vsync && low_stage_ok && (++rap_ticks % 60u) == 0) {
+-		a6_log("R102 tick=%u flip=%u flush_done=%u copy=%u drop=%u fail=%u time=%llu\n",
+-		    rap_ticks, flip_frames, rap_latches, rap_copies, stage_dropped, flip_failures, t0);
+-	}
+-	if (allow_flip && panel_busy_locked()) {
+-		if (++panel_busy_ticks < 4) {
+-			lck_mtx_unlock(&sweet_gpu_lock);
+-			return;
++	if (at_vsync && low_stage_ok) {
++		rap_tick_locked(dst, dst_stride);
++		if ((++rap_ticks % 60u) == 0) {
++			a6_log("R103 tick=%u copy=%u drop=%u phase=%u passed=%u time=%llu\n",
++			    rap_ticks, rap_copies, stage_dropped, (unsigned)rp.phase, rp.passed, t0);
+ 		}
+-		flip_failures++;
+-		panel_flip_failed = true;
+-		panel_flip_leave_locked(dst, dst_stride);
+-		panel_flip_ready = false;
+-		allow_flip = false;
+-		a6_log("GPUFLIP latch timeout; leaving flip mode\n");
+-	}
+-	if (allow_flip) {
+-		panel_busy_ticks = 0;
+-		panel_pending = false;
+-		int pick = -1;
+-		for (uint32_t i = 0; i < stage_slot_count(); i++) {
+-			if (!stage_pend[i].valid) {
+-				continue;
+-			}
+-			struct sweet_stage_pending *q = &stage_pend[i];
+-			if (q->dx == 0 && q->dy == 0 && q->dw == panel_w && q->dh == panel_h &&
+-			    (q->fence == 0 || a6_fence_done(&gpu, q->fence)) &&
+-			    (pick < 0 || q->seq > stage_pend[pick].seq)) {
+-				pick = (int)i;
+-			}
+-		}
+-		if (pick >= 0) {
+-			struct sweet_stage_pending sp = stage_pend[pick];
+-			for (uint32_t i = 0; i < stage_slot_count(); i++) {
+-				if (stage_pend[i].valid && stage_pend[i].seq <= sp.seq) {
+-					stage_pend[i].valid = false;
+-					if ((int)i != pick) {
+-						stage_dropped++;
+-					}
+-				}
+-			}
+-			uint64_t pa = stage_slot_pa((uint32_t)pick);
+-			if (panel_flip_set_locked(pa, sp.src_stride)) {
+-				panel_scan_stage = true;
+-				panel_scan_slot = (uint32_t)pick;
+-				panel_scan_stride = sp.src_stride;
+-				uint64_t now = mach_absolute_time();
+-				if (flip_last_abs) {
+-					flip_interval_abs += now - flip_last_abs;
+-				}
+-				flip_last_abs = now;
+-				flip_frames++;
+-				if (flip_frames <= 4) {
+-					a6_log("GPUFLIP flip %u slot=%u pa=%08x stride=%u seq=%u\n",
+-					    flip_frames, pick, (uint32_t)pa, sp.src_stride, sp.seq);
+-				}
+-				if ((flip_frames % 300) == 0) {
+-					uint64_t ns = 0;
+-					absolutetime_to_nanoseconds(flip_interval_abs, &ns);
+-					uint64_t us = flip_frames > 1 ? ns / 1000 / (flip_frames - 1) : 0;
+-					a6_log("GPUFLIP: %u flips, avg %llu us/frame (%llu.%02llu fps), dropped %u, fail %u\n",
+-					    flip_frames, us, us ? 1000000ULL / us : 0,
+-					    us ? (100000000ULL / us) % 100 : 0, stage_dropped, flip_failures);
+-					/* Cumulative timing uses the cumulative frame count. */
+-				}
+-				lck_mtx_unlock(&sweet_gpu_lock);
+-				return;
+-			}
+-			flip_failures++;
+-			stage_pend[pick].valid = true;
+-			panel_flip_failed = true;
+-			/* Bounds refused before any register write; sync the currently scanned slot
+-			 * back into fPixels (if any) and continue on the copy path. */
+-			panel_flip_leave_locked(dst, dst_stride);
+-			panel_flip_ready = false;
+-			a6_log("GPUFLIP set refused slot=%u pa=%08llx stride=%u; copy path\n",
+-			    pick, pa, sp.src_stride);
+-		}
+-		if (panel_flip_ready) {
+-			/* Flip mode is healthy and no full frame is ready yet: keep the current staging
+-			 * scanout untouched instead of syncing 10 MB back to fPixels. Fall through only
+-			 * when some pending frame is actually ready to copy (a partial frame). */
+-			bool any_done = false;
+-			for (uint32_t i = 0; i < stage_slot_count(); i++) {
+-				if (stage_pend[i].valid &&
+-				    (stage_pend[i].fence == 0 || a6_fence_done(&gpu, stage_pend[i].fence))) {
+-					any_done = true;
+-					break;
+-				}
+-			}
+-			if (!any_done) {
+-				lck_mtx_unlock(&sweet_gpu_lock);
+-				return;
+-			}
+-		}
+-	}
+-	/* Copy mode: before the first write into fPixels, move scanout back there if a
+-	 * flipped staging frame was on screen. */
+-	if (panel_flip_ready && panel_scan_stage) {
+-		panel_flip_leave_locked(dst, dst_stride);
+ 	}
+ 	for (;;) {
+ 		int pick = -1;
+@@ -1427,7 +1330,9 @@
+ 	lck_mtx_unlock(&sweet_gpu_lock);
+ 	uint64_t t1 = mach_absolute_time();
+ 	if (copied) {
++		lck_mtx_lock(&sweet_gpu_lock);
+ 		rap_copies += copied;
++		lck_mtx_unlock(&sweet_gpu_lock);
+ 		stage_stat_abs += t1 - t0;
+ 		stage_stat_n += copied;
+ 		if (stage_stat_n >= 300) {
+@@ -1447,7 +1352,8 @@
+ {
+ 	lck_mtx_lock(&sweet_gpu_lock);
+ 	sweet_stage_cancel_locked();
+-	panel_flip_leave_locked(dst, dst_stride);
++	(void)dst;
++	(void)dst_stride;
+ 	lck_mtx_unlock(&sweet_gpu_lock);
+ }
+ 
+--- a/iokit/Kernel/arm/SweetFramebuffer.cpp
++++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
+@@ -56,7 +56,7 @@
+ int sweet_gpu_stage_enabled(void);
+ void sweet_gpu_stage_flush(uintptr_t dst, uint32_t dst_stride, int at_vsync);
+ void sweet_gpu_stage_cancel(uintptr_t dst, uint32_t dst_stride);
+-void sweet_gpu_panel_anchor(uint64_t fb_pa, uint32_t fb_pitch);
++int sweet_gpu_probe(uint32_t step, uint64_t pa, uint32_t pitch);
+ void sweet_gpu_panel_size(uint32_t w, uint32_t h);
+ extern int sweet_display_fit_x, sweet_display_fit_y, sweet_display_fit_w, sweet_display_fit_h;
+ extern volatile uint32_t sweet_backlight_alpha;
+@@ -8937,8 +8937,7 @@
+ 		}
+ 	}
+ 	IOLockUnlock(fb->fLock);
+-	/* 0333: flush any finished staging frame from the GPU before submitting this tick's present.
+-	 * 0357: at the vsync tick this may flip the DPU to the staging slot (sweetfb_gpuflip=1). */
++	/* Keep the panel copy path active throughout diagnostic sampling. */
+ 	if (sweet_gpu_stage_enabled()) {
+ 		IOLockLock(fb->fPresentLock);
+ 		sweet_gpu_stage_flush((uintptr_t)fb->fPixels, fb->fRowBytes, 1);
+@@ -9310,11 +9309,6 @@
+ 	bool stage = sweet_gpu_stage_enabled() != 0;
+ 	uint32_t gpu_stride = sweet_fb_gpustride ? sweet_fb_gpustride : SWEET_FB_GPU_ROWBYTES;
+ 	if (stage) {
+-		/* 0334: drain any staging frame that completed since the last vsync before queuing a new one.
+-		 * 0357: capture ABL's live VIG0/VIG1 displacement once before any DPU scanout change; this is
+-		 * also called on every present and is a no-op once anchored. The pre-present drain never
+-		 * flips (at_vsync=0), so a scanout address only changes inside vsyncFired. */
+-		sweet_gpu_panel_anchor((uint64_t)fPhys, fRowBytes);
+ 		sweet_gpu_stage_flush((uintptr_t)fPixels, fRowBytes, 0);
+ 	}
+ 	if (!fGPU) {
+@@ -10288,6 +10282,18 @@
+ 	if (mode == NULL) {
+ 		return -1;
+ 	}
++	uint32_t step = !strcmp(mode, "rpcheck") ? 1u :
++	    !strcmp(mode, "rpaddr") ? 2u : !strcmp(mode, "rppitch") ? 3u : 0u;
++	if (step) {
++		IOLockLock(fPresentLock);
++		IOLockLock(fLock);
++		bool ok = fHasSwap && !fPowerOff && !fForceCPU && fDirectPresent &&
++		    !sweet_fb_kick && !sweet_fb_nogpu && fGPU && fWidth == 1080 && fHeight == 2340;
++		IOLockUnlock(fLock);
++		int rc = ok ? sweet_gpu_probe(step, (uint64_t)fPhys, fRowBytes) : -1;
++		IOLockUnlock(fPresentLock);
++		return rc;
++	}
+ 	IOLockLock(fLock);
+ 	if (!strncmp(mode, "direct", 6)) {
+ 		fDirectPresent = true;

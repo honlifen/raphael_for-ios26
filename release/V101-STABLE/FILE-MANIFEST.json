@@ -1,0 +1,2172 @@
+{
+ "blob": {
+  "total_size": 172113920,
+  "entry_count": 270,
+  "payload_hash": "d1641215ae33526b",
+  "block": 8388608,
+  "byte_offset": 34359738368,
+  "blocks": 42020
+ },
+ "entries": [
+  {
+   "path": "/.sweet-rm",
+   "type": "file",
+   "mode": "0644",
+   "size": 991,
+   "sha256": "a805decaeba6de75e08b9aa5ca6b2998f8ba35e0505c9687d43f61720832679a",
+   "target": null
+  },
+  {
+   "path": "/Applications",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Applications/HotAuth.app",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Applications/HotAuth.app/AppIcon60x60@2x.png",
+   "type": "file",
+   "mode": "0644",
+   "size": 3050,
+   "sha256": "ffe0b2418453f04f871d010788397f037126d562522aea5a049e9d610f088ab2",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotAuth.app/AppIcon60x60@3x.png",
+   "type": "file",
+   "mode": "0644",
+   "size": 4971,
+   "sha256": "d99aa0a142b3de246406daece70a5a9bac433d6f4b5f7e68348bcccfc9880410",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotAuth.app/HotAuth",
+   "type": "file",
+   "mode": "0755",
+   "size": 127216,
+   "sha256": "c4169ab7cb00a5bb4d85b51c17e281d85b01622c24746595364250eea30f54c1",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotAuth.app/Info.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 1549,
+   "sha256": "f3317603b79aa4673fd5c90ce020b24f9b908cfc52a86faf6fee41ab50ef8457",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotAuth.app/_CodeSignature",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Applications/HotAuth.app/_CodeSignature/CodeResources",
+   "type": "file",
+   "mode": "0644",
+   "size": 2254,
+   "sha256": "4dfa230f2e3edec32559e8ff5a79444050b919862391a6dccb9031458ec0e244",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotStore.app",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Applications/HotStore.app/AppIcon60x60@2x.png",
+   "type": "file",
+   "mode": "0644",
+   "size": 3135,
+   "sha256": "fe2dde96226e874a2bad7a8e1e0277251ff14851b3f69985e233c16892dc25e8",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotStore.app/AppIcon60x60@3x.png",
+   "type": "file",
+   "mode": "0644",
+   "size": 4361,
+   "sha256": "9654007219f08af4bd0d9b7ade80e9216a80de51069c532159f82dac349b964e",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotStore.app/HotStore",
+   "type": "file",
+   "mode": "0755",
+   "size": 231632,
+   "sha256": "bd04462e2f4946be9543408b65712cfc93ab4e99b6ba556447f6da909286142d",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotStore.app/HotWebAppStub",
+   "type": "file",
+   "mode": "0755",
+   "size": 107456,
+   "sha256": "5f60031294f8d9339aab117fb036b13e08ffe5d817895551b65abdfdc076527a",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotStore.app/Info.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 2378,
+   "sha256": "338f4134f1546dcf6c31a39606a10b29cf5e73bbb563493c4575e81fb2c5b137",
+   "target": null
+  },
+  {
+   "path": "/Applications/HotStore.app/_CodeSignature",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Applications/HotStore.app/_CodeSignature/CodeResources",
+   "type": "file",
+   "mode": "0644",
+   "size": 2466,
+   "sha256": "17f221ebe448c27b88b4c0380750e9b3a5fe5e6a82d4682f77d992c7113ccb77",
+   "target": null
+  },
+  {
+   "path": "/Library",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Audio",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Audio/Plug-Ins",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Audio/Plug-Ins/HAL",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Audio/Plug-Ins/HAL/VirtualAudio.plugin",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Audio/Plug-Ins/HAL/VirtualAudio.plugin/Info.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 954,
+   "sha256": "d32a654c3fe76309bc46e24f664bc7df8c33b9c5f68ff6b4506a9d9cbc056b4b",
+   "target": null
+  },
+  {
+   "path": "/Library/Audio/Plug-Ins/HAL/VirtualAudio.plugin/Localizable.loctable",
+   "type": "file",
+   "mode": "0644",
+   "size": 37246,
+   "sha256": "86adeb0930265542e441f3c846698af6aac28af2123b8bdb5e081ab39c13fa53",
+   "target": null
+  },
+  {
+   "path": "/Library/Audio/Plug-Ins/HAL/VirtualAudio.plugin/VirtualAudio",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "../../HAL.disabled/VirtualAudio.plugin/VirtualAudio"
+  },
+  {
+   "path": "/Library/Audio/Plug-Ins/HAL/VirtualAudio.plugin/_CodeSignature",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "../../HAL.disabled/VirtualAudio.plugin/_CodeSignature"
+  },
+  {
+   "path": "/Library/Audio/Plug-Ins/HAL/VirtualAudio.plugin/en.lproj",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "../../HAL.disabled/VirtualAudio.plugin/en.lproj"
+  },
+  {
+   "path": "/Library/Wallpaper",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Wallpaper/Collections",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Wallpaper/Collections/iOS_17~iphone.wallpaperCollection",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Wallpaper/Collections/iOS_17~iphone.wallpaperCollection/Wallpapers",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Wallpaper/Collections/iOS_17~iphone.wallpaperCollection/Wallpapers/7565.iOS_17-375w-812h@3x~iphone.wallpaper",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/Library/Wallpaper/Collections/iOS_17~iphone.wallpaperCollection/Wallpapers/7565.iOS_17-375w-812h@3x~iphone.wallpaper/Thumbnail.png",
+   "type": "file",
+   "mode": "0644",
+   "size": 273586,
+   "sha256": "5833935f342808a0f86e3b586cd79ef07840446e55c3bea3c22cbb91e5224e27",
+   "target": null
+  },
+  {
+   "path": "/Library/Wallpaper/Collections/iOS_17~iphone.wallpaperCollection/Wallpapers/7565.iOS_17-375w-812h@3x~iphone.wallpaper/Wallpaper.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 383,
+   "sha256": "18e555595b0977c3cd4a27007c40d1412efa5404439a635545796aee4aa85ab8",
+   "target": null
+  },
+  {
+   "path": "/Library/Wallpaper/Collections/iOS_17~iphone.wallpaperCollection/Wallpapers/7565.iOS_17-375w-812h@3x~iphone.wallpaper/Wallpaper.png",
+   "type": "file",
+   "mode": "0644",
+   "size": 1847648,
+   "sha256": "734abd33a67c45bd584af5cc8a803162295c7f942ef592540f2bb77663cfda35",
+   "target": null
+  },
+  {
+   "path": "/System",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Audio",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Audio/Plug-Ins",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Audio/Plug-Ins/HAL",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Audio/Plug-Ins/HAL/HotAudio.driver",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Audio/Plug-Ins/HAL/HotAudio.driver/HotAudio",
+   "type": "file",
+   "mode": "0755",
+   "size": 86032,
+   "sha256": "0195f62bfd534389b7c74e914846fda44fcf192a448162edfefe7988b8db5e0c",
+   "target": null
+  },
+  {
+   "path": "/System/Library/Audio/Plug-Ins/HAL/HotAudio.driver/Info.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 922,
+   "sha256": "f50f00f9f1eec2ded0b924bfc83762148e87d284721afcd6a68bee2caa70dd6a",
+   "target": null
+  },
+  {
+   "path": "/System/Library/Audio/Plug-Ins/HAL/HotAudio.driver/_CodeSignature",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Audio/Plug-Ins/HAL/HotAudio.driver/_CodeSignature/CodeResources",
+   "type": "file",
+   "mode": "0644",
+   "size": 1798,
+   "sha256": "3274e305f33abc3f64beff89d9367d55448af7c4621fa87b7aea9e3a62c339a0",
+   "target": null
+  },
+  {
+   "path": "/System/Library/Extensions",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Extensions/HotMetal2.bundle",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Extensions/HotMetal2.bundle/HotMetal2",
+   "type": "file",
+   "mode": "0755",
+   "size": 21691168,
+   "sha256": "1c65e9b9a1b6d20a4d9bc1ba863e2c3d8b06bfa8896e596382c6296aa24b5043",
+   "target": null
+  },
+  {
+   "path": "/System/Library/Extensions/HotMetal2.bundle/Info.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 645,
+   "sha256": "3d1e89d4b5691c43dcf4abfb669160e5ae133847ce6468927d3fd07276bcf2d2",
+   "target": null
+  },
+  {
+   "path": "/System/Library/Extensions/HotMetal2.bundle/_CodeSignature",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/Extensions/HotMetal2.bundle/_CodeSignature/CodeResources",
+   "type": "file",
+   "mode": "0644",
+   "size": 2042,
+   "sha256": "c9df7bea269760d398f3837fec463764aa038716946dd7999d63d76a7894f6c3",
+   "target": null
+  },
+  {
+   "path": "/System/Library/Extensions/HotMetal2.bundle/libvulkan_freedreno.dylib",
+   "type": "file",
+   "mode": "0755",
+   "size": 17276784,
+   "sha256": "44227410ccebb6b13fbad41a690b877c1a56401386b986dd73eee17e474ab3ba",
+   "target": null
+  },
+  {
+   "path": "/System/Library/FeatureFlags",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/FeatureFlags/Domain",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/FeatureFlags/Domain/SpringBoard.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 2818,
+   "sha256": "b4e08a79e8f66ad75bbb8c77bfb964112b568a1ddf61a6690b837dbb4567ee1a",
+   "target": null
+  },
+  {
+   "path": "/System/Library/FeatureFlags/Domain/TelephonyUtilities.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 5629,
+   "sha256": "851523a6e36b4d6006ee518278bd0b66d63b404508b7900f1638331ab85aa372",
+   "target": null
+  },
+  {
+   "path": "/System/Library/LaunchDaemons",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/LaunchDaemons/com.apple.jetsamproperties.D421.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 52190,
+   "sha256": "982fc48b63c1d121310ac53892188aa5f34c8751498edc682472974e3fe8e1da",
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/IDSBlastDoorSupport.framework",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/IDSBlastDoorSupport.framework/XPCServices",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/IDSBlastDoorSupport.framework/XPCServices/IDSBlastDoorService.xpc",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/IDSBlastDoorSupport.framework/XPCServices/IDSBlastDoorService.xpc/IDSBlastDoorService",
+   "type": "file",
+   "mode": "0755",
+   "size": 68208,
+   "sha256": "467d8801ef9e41b240f189112637397944a40eeef10e254fc21845980f113d7c",
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/IDSBlastDoorSupport.framework/XPCServices/IDSBlastDoorService.xpc/Info.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 1023,
+   "sha256": "7a752aa8572c8e371d71008d06025a45bc3e94239e783ef5f26834a7a7390e46",
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/MessagesBlastDoorSupport.framework",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/MessagesBlastDoorSupport.framework/XPCServices",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/MessagesBlastDoorSupport.framework/XPCServices/MessagesBlastDoorService.xpc",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/MessagesBlastDoorSupport.framework/XPCServices/MessagesBlastDoorService.xpc/Info.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 1163,
+   "sha256": "d6f056c2c529b4e742158d0874c44950a92fdd352c464c5946171965c850b556",
+   "target": null
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/MessagesBlastDoorSupport.framework/XPCServices/MessagesBlastDoorService.xpc/MessagesBlastDoorService",
+   "type": "file",
+   "mode": "0755",
+   "size": 68208,
+   "sha256": "467d8801ef9e41b240f189112637397944a40eeef10e254fc21845980f113d7c",
+   "target": null
+  },
+  {
+   "path": "/System/Library/xpc",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/System/Library/xpc/launchd.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 1154704,
+   "sha256": "7962344aab250f946fce79c22f0805f4183a80fced6b6f7dc23c51dca68200a9",
+   "target": null
+  },
+  {
+   "path": "/private",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/Keychains",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/Keychains/Analytics",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Bundle",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Data",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Data/System",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Shared",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Shared/SystemGroup",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/containers/Temp",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/db",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/db/timed",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/db/timed/Library",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/db/timed/Library/Preferences",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/db/timed/Library/Preferences/com.apple.preferences.datetime.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 118,
+   "sha256": "c64bf4fdc0a4269d57b37bd80b96252d554b0593d2a2beb50e673fd756abcb8f",
+   "target": null
+  },
+  {
+   "path": "/private/var/db/timed/Library/Preferences/com.apple.timed.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 192,
+   "sha256": "6fde9cd158e39fd795a1cf215051555ef8a05ee13bf071e76b91d1a15ffc918b",
+   "target": null
+  },
+  {
+   "path": "/private/var/db/timed/com.apple.timed.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 192,
+   "sha256": "6fde9cd158e39fd795a1cf215051555ef8a05ee13bf071e76b91d1a15ffc918b",
+   "target": null
+  },
+  {
+   "path": "/private/var/db/timezone",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/db/timezone/localtime",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "/var/db/timezone/zoneinfo/Asia/Shanghai"
+  },
+  {
+   "path": "/private/var/db/timezone/zoneinfo",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "/usr/share/zoneinfo.default"
+  },
+  {
+   "path": "/private/var/keychains",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "Keychains"
+  },
+  {
+   "path": "/private/var/local",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/local/appfix.log",
+   "type": "file",
+   "mode": "0666",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/adspd",
+   "type": "file",
+   "mode": "0755",
+   "size": 338960,
+   "sha256": "86303ea5f9232a240716f9e5400a30136a741433374b1b27c7bb2515672019e4",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/cellulard",
+   "type": "file",
+   "mode": "0755",
+   "size": 233168,
+   "sha256": "afde4c8465b9826c1ffd959fc397c0569bbba90ce7fc610b950fe6f74fd06e51",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/dbclient",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "dropbearmulti"
+  },
+  {
+   "path": "/private/var/local/bin/dropbear",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "dropbearmulti"
+  },
+  {
+   "path": "/private/var/local/bin/dropbearkey",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "dropbearmulti"
+  },
+  {
+   "path": "/private/var/local/bin/expt",
+   "type": "file",
+   "mode": "0755",
+   "size": 86672,
+   "sha256": "9ce2726998d36e1dcbbc2267ad6aebe5e5cae668f5c797f4865f9c72026e3e48",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/exq",
+   "type": "file",
+   "mode": "0755",
+   "size": 88096,
+   "sha256": "339b26fdaf9b981d3de189273cadddf58663fb2f87975b1c090b2eb235026999",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/gpu",
+   "type": "file",
+   "mode": "0755",
+   "size": 140400,
+   "sha256": "9e44df8a8df68e1a0dbf3f552370c2c8f7f0206c9290305db2fd8dbe46449b42",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/hot-audiotest",
+   "type": "file",
+   "mode": "0755",
+   "size": 88608,
+   "sha256": "e15c3a373a1a6dd8a8c18f4e908495c59c767c08e15c28bac52e65bfe59fcc35",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/hot-bootprep",
+   "type": "file",
+   "mode": "0755",
+   "size": 69280,
+   "sha256": "4c8092bc3294faf553f16f574211ed2f9ce965dcbcd8608bfca56ea306b18e4f",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/hot-idle-xpc",
+   "type": "file",
+   "mode": "0755",
+   "size": 68208,
+   "sha256": "467d8801ef9e41b240f189112637397944a40eeef10e254fc21845980f113d7c",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/hotauthd",
+   "type": "file",
+   "mode": "0755",
+   "size": 128496,
+   "sha256": "3c171efff18ff92a36d7bbfe9639b3bf26e49829ea19b2da958ef0bdd217d9b8",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/hotdiag",
+   "type": "file",
+   "mode": "0755",
+   "size": 86800,
+   "sha256": "8565cbd5de601320b740a71719b30aebd43cbe14f3750ce0aa5cc39a37e75ddd",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/hotstored",
+   "type": "file",
+   "mode": "0755",
+   "size": 145040,
+   "sha256": "f91f33f1997fef10fdc3f7faa5d270581b2bd0a4f792ba5740215aae0f351969",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/imgtest",
+   "type": "file",
+   "mode": "0755",
+   "size": 86848,
+   "sha256": "6228746ed4058e8d03f71733428cd0804da2d13424ca5d1e77c8c5645610c178",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/lsreg",
+   "type": "file",
+   "mode": "0755",
+   "size": 102448,
+   "sha256": "01b8b949c36467d08611aa64e49a76f36cb0f4ec9b9032767356f75287890d2f",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/membw",
+   "type": "file",
+   "mode": "0755",
+   "size": 68768,
+   "sha256": "2aea5fd55154f254f468a6adc12188b2f9a192c317b8cdf6d992c7f8dc6bfc7f",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/netsvc",
+   "type": "file",
+   "mode": "0755",
+   "size": 88160,
+   "sha256": "005e61f876f9874ef433c9c0be040458c747c17896f6a3a0f8e9e44c8e39c6d9",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/nettest",
+   "type": "file",
+   "mode": "0755",
+   "size": 88496,
+   "sha256": "1faddf672f5e1bbe9c4e3125f0dc78243fbadb6bee6a0bd75550be488a637532",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/openapp",
+   "type": "file",
+   "mode": "0755",
+   "size": 88752,
+   "sha256": "43401bc5f79a8a83959b0f92eb520db076284efccbac7afe2b5d3f6a580f5ba0",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/oslog",
+   "type": "file",
+   "mode": "0755",
+   "size": 89888,
+   "sha256": "5c9441895dbca8fe40402591fd7817930d05da01f89a065572ed9d11b9a85934",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/pmem",
+   "type": "file",
+   "mode": "0755",
+   "size": 86064,
+   "sha256": "3344f346602a61b53aff2380e6e4e019500925fbfd096b2602b935224f3f7c7e",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/prefs",
+   "type": "file",
+   "mode": "0755",
+   "size": 86384,
+   "sha256": "49b9d1a18cc42551326aafcc014a5b530966f1a3ec673d5b93e9b50f631b23ef",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/pstack",
+   "type": "file",
+   "mode": "0755",
+   "size": 69536,
+   "sha256": "a0410670ee95fd7222cc57ccd4290cd007ed45312178c2c4833506a2a8bb43d7",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/psx",
+   "type": "file",
+   "mode": "0755",
+   "size": 68672,
+   "sha256": "fca53021c6ac33227c0f4188a9837943ee6a7b52ea74ca71b222b83727e1f60c",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/qmicli",
+   "type": "file",
+   "mode": "0755",
+   "size": 108192,
+   "sha256": "cd78089aebf303f59063226548b4dba84a85a4b9248715ee1329d5e023337c35",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/runmigrator",
+   "type": "file",
+   "mode": "0755",
+   "size": 85984,
+   "sha256": "a1fdd144d2f078977385ec26738662f5dc45bad3d7ebf280a12ec7f2ab26c9ff",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/scp",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "dropbearmulti"
+  },
+  {
+   "path": "/private/var/local/bin/sweet-audiotest",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "hot-audiotest"
+  },
+  {
+   "path": "/private/var/local/bin/sweet-bootprep",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "hot-bootprep"
+  },
+  {
+   "path": "/private/var/local/bin/sweet-idle-xpc",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "hot-idle-xpc"
+  },
+  {
+   "path": "/private/var/local/bin/sweetdiag",
+   "type": "symlink",
+   "mode": "0777",
+   "size": 0,
+   "sha256": null,
+   "target": "hotdiag"
+  },
+  {
+   "path": "/private/var/local/bin/toybox",
+   "type": "file",
+   "mode": "0755",
+   "size": 384064,
+   "sha256": "28709daaddc12cf61bd385b3894f3d17db77898a10cba2ecd9470baa55da7f7a",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/walldiag",
+   "type": "file",
+   "mode": "0755",
+   "size": 67424,
+   "sha256": "9a09b27ba2e4c2a00ee9f793c55b725d8b284885065d7784debf721376e2b421",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/bin/wland",
+   "type": "file",
+   "mode": "0755",
+   "size": 249136,
+   "sha256": "1f1b371943475672797adfb97297802c1d2e8ed77adac407323f5acdd4c372f6",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.102",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "8e1d1bd5c547999c5ea602563fef03156e217200162ade0b4e2f6d40f03d095e",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.104",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "08a2cd1a0416ed572e8ea85a04bd0eac26e92fc6cd20aadf1cc3c6c83abf1365",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.105",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "61daa695b6db098081df023502841f799dc0b9fe22cfb6ad06a31074a88cc8d8",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.106",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "3344806b946ddc02a922c5fb880418c52f6c6fb62145f1362bf1230ce91970ce",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.107",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "b16784083865c513cc87a475e265c4ab36a79af357aa0d854e5f5fd5c1019f16",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.108",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "f17f8c0821517f9ff36d2242971e3974c2fd652917bce083a24e7b4231b39c70",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.109",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "b16784083865c513cc87a475e265c4ab36a79af357aa0d854e5f5fd5c1019f16",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b04",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "636370d51ca38503442c63747e4f799df1a2672605e430ed2b08a7a0b52d6654",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b07",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "fc580c2224b7ced1fd83cf9497f927964dabb7271b99f3834580fcfe46a488ad",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b09",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "3ea444ed555f620e91a04880073ac0fd0b087df86ea9e834818f4339bbe018e6",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b0a",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "8e71831422c4ac310b3b9c86a202dc630b2cce6a7da0d6f3089674c4602aa080",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b0b",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "c547173c18190199fac79d373666cf2b438d91b823e3c9dd799b674384b78625",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b0d",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "4689277c3f759b35728fe42a51a1d2e708d1ce62309ef9e1b93034e571168aa3",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b0e",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "cf8e7260baa7be4a2ac0201dfb983088f4b69f30c1d990e5c899003279fa7cc2",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b0f",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "35e97c5cd719423b7f73c45925b324fe54bfcaba32ccec61033d601c17a51594",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b14",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "5672d0d38ee1780e5e50fdc218384d28a6cab4fd2fbb73c1dae858b3b27902d0",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b15",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "085d112a615aaf0bd91d436be4159163e3d73167f06c5630a0a90050fd60c697",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b30",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "fc580c2224b7ced1fd83cf9497f927964dabb7271b99f3834580fcfe46a488ad",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b31",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "4689277c3f759b35728fe42a51a1d2e708d1ce62309ef9e1b93034e571168aa3",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b32",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "cf8e7260baa7be4a2ac0201dfb983088f4b69f30c1d990e5c899003279fa7cc2",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b33",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "446f31a2d9c6bef2fea692dd4742cf9030d2d0dbe1f3546118b1b80f43cec7b8",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b34",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "9f909cf8c43e2fb0e285117ed4f73b878bc3292fc6249ca62655866d605478d2",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b35",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "7fcf8f192731ebc39d82f838cdc2c998e6d8f1262b22cee123b1a2a5044eec35",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b36",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "dce2154f7f486a49e3f68214fa2eea3ee0586b5ee422c9ba1a7c5344209fdaa3",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b37",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "c29c016bf9601004cf66cd5ea9bb786b45a70493d75bfe2172f1c8a4450eaca5",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b38",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "b54274c7fbc22f41c8ddc96157c76fae6bbbc197f7fe2e7d12495f340359756a",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b3d",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "05ee141ccb8078091f2c4dec3585170e13cdab4f72dc461474892394b6c1bd04",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b3f",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "fb426863fa65f0ffe8caf4e0fc55f41b2a6fc5cf9a7bfafdb62d60cfbfa16c33",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b44",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "32e3fed095186b9289c5836651c30a652524e8566ce0eca169f72a76eeeb659e",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b46",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "dc079c8911d4410cce3428a833a093f88db12042a3853ff19cf877152a4eedf0",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b48",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "0fdd509dbb8ee7bf2f43d70b2e39bafc2b5b5f6aa70ac6516bf9787948e03732",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b55",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "6b748b51d23466536845700fc9176ff2bfc15fb47ea7a2de4c94e2b207f99eb7",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.b71",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "9f7c77775e2b57579fc4ecd7a00dcfdf7ab6b2329fefeefc2966e0815074ff42",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/bdwlan.bin",
+   "type": "file",
+   "mode": "0600",
+   "size": 26328,
+   "sha256": "d35289d822a878336ca2557bc98c9689ca8009d1e3a44784344cdd6598df8f66",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b00",
+   "type": "file",
+   "mode": "0600",
+   "size": 1108,
+   "sha256": "b10e32b80d5eb736568db2f4ee1139b83dd7aefefc876aaaad6ae97349077cf4",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b01",
+   "type": "file",
+   "mode": "0600",
+   "size": 8152,
+   "sha256": "82a8f60a512feebc85e7049564d9c4633ab9b2b965b99e06f7a27c6b90678c58",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b02",
+   "type": "file",
+   "mode": "0600",
+   "size": 8224,
+   "sha256": "a4579b4b5503ed39eb8dd064e3bb9f54f92a604fa715b693419352df1deec208",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b03",
+   "type": "file",
+   "mode": "0600",
+   "size": 8528,
+   "sha256": "66d1c0b4402ad695c8ab93d54037450b6f98263c72b445aeca745c2d0c00f6ba",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b04",
+   "type": "file",
+   "mode": "0600",
+   "size": 243368,
+   "sha256": "d2b69c87ca4a846e277de8cbac8ec3fc2ea6ec4ad8f65d89c5925576e50aa956",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b05",
+   "type": "file",
+   "mode": "0600",
+   "size": 273816,
+   "sha256": "5b34e4cfaca2726d9e373affef48b5e1190b5996fe3da9dcb0af0cd36df213ba",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b06",
+   "type": "file",
+   "mode": "0600",
+   "size": 54900,
+   "sha256": "ca2ae41a8cf9e782043fc7b92cbd244b030faffb8de089fc677ff2347f0aae5f",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b07",
+   "type": "file",
+   "mode": "0600",
+   "size": 132248,
+   "sha256": "9ec07fa0eb289e798852f87f1ee38296b3d55daea7bae406910f2cf9fbcf9855",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b08",
+   "type": "file",
+   "mode": "0600",
+   "size": 114772,
+   "sha256": "339ecc15e309d5a85f819a8f239acf59a2644b88d83c871eba5750efe1e59e7f",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b09",
+   "type": "file",
+   "mode": "0600",
+   "size": 2526804,
+   "sha256": "1a930a8b928d320746517db1c83cfed1b2cb0702bd721fb3c10766278290b896",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b10",
+   "type": "file",
+   "mode": "0600",
+   "size": 1359872,
+   "sha256": "384af60299f3692f675b2c94fc7c310b9a49ac3ec60aca1bbdc95f7a1cda45f9",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b11",
+   "type": "file",
+   "mode": "0600",
+   "size": 15992,
+   "sha256": "bcea0beda09ea88de112d9e45ba3c1aeff52905269c9db11d7d639ba4618a959",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b12",
+   "type": "file",
+   "mode": "0600",
+   "size": 34240,
+   "sha256": "87bdace2484dedc3283264427403c12ef56163801ba1c575326499eaaa43119c",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b13",
+   "type": "file",
+   "mode": "0600",
+   "size": 866512,
+   "sha256": "d51cab4504dd828981c8ee1e0621e2d447e6be4f03d31f764fa99a495c5f4c5a",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b14",
+   "type": "file",
+   "mode": "0600",
+   "size": 311296,
+   "sha256": "a0d45e940d7032211a7f26f0d4388e2df31a08b2df5ba7eade294623522859a8",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b15",
+   "type": "file",
+   "mode": "0600",
+   "size": 1982464,
+   "sha256": "e75fc10290d04f595822c61d9c11562f7a6b9ce248647f3d1065cf7bccbc7d3c",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b17",
+   "type": "file",
+   "mode": "0600",
+   "size": 1092,
+   "sha256": "6cfb06f76e2ab446b9ec93801357c438f0cc2fab11271607823225949192c44a",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b18",
+   "type": "file",
+   "mode": "0600",
+   "size": 547888,
+   "sha256": "a71d5f731d5453b68fb0d38c65acc8b9a12a118bc77bb3e508c847a806438015",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b19",
+   "type": "file",
+   "mode": "0600",
+   "size": 27663353,
+   "sha256": "23c9a916ee787c8b839161739261f54e08d792538e9a7de0fb7c1472379408ae",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b20",
+   "type": "file",
+   "mode": "0600",
+   "size": 5104348,
+   "sha256": "7ad768c2aa66c134303462563ea05098dc35a42c110afe7ec024033584856cda",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b22",
+   "type": "file",
+   "mode": "0600",
+   "size": 75968,
+   "sha256": "4c661a38155b992e78f10915876d678996fd6232eabcd81255c6973455626e72",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b23",
+   "type": "file",
+   "mode": "0600",
+   "size": 30515264,
+   "sha256": "596d96b7209bf19e286582ae390d3519f4439567dfdb5679b2a06d4c574d0c20",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b24",
+   "type": "file",
+   "mode": "0600",
+   "size": 716839,
+   "sha256": "35cf4944797dd235676be8c49ce1fec654bcbca5964a1c800530751e78f50314",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b25",
+   "type": "file",
+   "mode": "0600",
+   "size": 131072,
+   "sha256": "96031015a62724b1a2cb41dd4dbee6710fc5464767a9ec0706b115bebc7cfd0a",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b26",
+   "type": "file",
+   "mode": "0600",
+   "size": 45,
+   "sha256": "0c6255e8e68b57be70ef1a2a3e081a2cf10abbc79f64794b887da8fb8a36ceb9",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b27",
+   "type": "file",
+   "mode": "0600",
+   "size": 4194304,
+   "sha256": "33c3c000b4f877e5c4f5aafb07b96a08c274b6796c7f16136f1b3b02d1eb20cf",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b28",
+   "type": "file",
+   "mode": "0600",
+   "size": 531420,
+   "sha256": "632f7a63fc21e55253eb3931f1ab4480ae5774fabb25952281003a5f97a4dacb",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b29",
+   "type": "file",
+   "mode": "0600",
+   "size": 73124,
+   "sha256": "95c217dfa1eda6524579e22dd8f54c51722335fafa32774edfe1968401fcdf48",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b30",
+   "type": "file",
+   "mode": "0600",
+   "size": 4904,
+   "sha256": "016c7468f41eec941d8ae69722e5eebb9f067b2ba310951c8e95531adee3b823",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.b31",
+   "type": "file",
+   "mode": "0600",
+   "size": 128,
+   "sha256": "ccaf64831171509962106c6d920c45968539d8a3253cc507f5bf6025d6fa9812",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/modem.mdt",
+   "type": "file",
+   "mode": "0600",
+   "size": 9260,
+   "sha256": "912a5258535ba034bfb63c2893a2fc8131d5ba518568ed10884e28c614592a56",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/modem/wlanmdsp.mbn",
+   "type": "file",
+   "mode": "0600",
+   "size": 4054436,
+   "sha256": "be4a444f3c3261e3785edc14c2fe549e2bb0ba8008f20434d4087ab1ef1dc208",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/rmtfs",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/rmtfs/fsc.img",
+   "type": "file",
+   "mode": "0600",
+   "size": 262144,
+   "sha256": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/rmtfs/fsg.img",
+   "type": "file",
+   "mode": "0600",
+   "size": 8388608,
+   "sha256": "07cf91dd122a103ab90eff2c881f12b736a841845390dec2224b8760d648e497",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/rmtfs/modemst1.img",
+   "type": "file",
+   "mode": "0600",
+   "size": 8388608,
+   "sha256": "dd81e704786e356f1cc028c677b4a2178ef2cc53142cf0e128c5d7098c01f829",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/fw/rmtfs/modemst2.img",
+   "type": "file",
+   "mode": "0600",
+   "size": 20951040,
+   "sha256": "7b1b97f94dc87af2a55caa65fe80d72681856c917e29a216c5bf330a3bddbc05",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/hotauth",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/local/hotauth.log",
+   "type": "file",
+   "mode": "0666",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/inject.conf",
+   "type": "file",
+   "mode": "0644",
+   "size": 285,
+   "sha256": "3476a8c7ec01ae75c0c9af84ea5e032959f860203026a5f2a24f2a4eb02e498e",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/ipa",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/local/m2v-cache",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/local/mtl2-clients",
+   "type": "file",
+   "mode": "0644",
+   "size": 64,
+   "sha256": "a645aa7aad82fef4891dd5becd1981cf1812322517771bdfc3566e1b7e0d450a",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/mtl2-primelist",
+   "type": "file",
+   "mode": "0644",
+   "size": 277,
+   "sha256": "496fc50ee126ce303dcfe3ad512954c92802391304cb9f093db3c2d448bc6235",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/mtl2.log",
+   "type": "file",
+   "mode": "0666",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "target": null
+  },
+  {
+   "path": "/private/var/local/wallfs.log",
+   "type": "file",
+   "mode": "0666",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Bundle",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Data",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Data/Application",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Data/InternalDaemon",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Data/PluginKitPlugin",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Data/Temp",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Data/XPCServices",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Shared",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Containers/Shared/AppGroup",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Keychains",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/.GlobalPreferences.plist",
+   "type": "file",
+   "mode": "0666",
+   "size": 190,
+   "sha256": "c3d813d4a20bc93f61c00fa15e65e274db9e3d002a489885eb0f430d5c3edec2",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.PaperBoard.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 498,
+   "sha256": "ebdb6ee70449d002b9de2932330c6c6fae4b116450424e1237922b149ad4057a",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.TelephonyUtilities.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 201,
+   "sha256": "7ea03d4d733d025d8982a17103d9a425dd8b64a74c80165967d7357460863073",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.backboardd.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 143,
+   "sha256": "fd296e4e9288a53160f03a4ceaa7df47ee08a8d829b1b0aca0373569f8b18baf",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.managedconfiguration.notbackedup.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 104,
+   "sha256": "c0c23ff08a60188fe10c7d9482c758a0e4af0d999d796b4499e00e82f06068ca",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.migration.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 144,
+   "sha256": "7be79805534bc5e252701474dc2a55df2a42037d47618ba3f8e5d37b4fd467fd",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.preferences.datetime.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 118,
+   "sha256": "c64bf4fdc0a4269d57b37bd80b96252d554b0593d2a2beb50e673fd756abcb8f",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.purplebuddy.notbackedup.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 257,
+   "sha256": "2efedc2161db702f87824efa537cb0c734b1b5cae4fc235a5d6c5416c8c22a49",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.purplebuddy.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 176,
+   "sha256": "48afe5f8cabd554dd8197c97e9a4f2c92988b169da948c79d42d574e5ee01e53",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.springboard.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 171,
+   "sha256": "e80395c626cc633e4998428d4c85bba17f55a36b00fd2d74e3b479450b037856",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/Preferences/com.apple.timed.plist",
+   "type": "file",
+   "mode": "0600",
+   "size": 192,
+   "sha256": "6fde9cd158e39fd795a1cf215051555ef8a05ee13bf071e76b91d1a15ffc918b",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/SpringBoard",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/SpringBoard/HomeBackground.cpbitmap",
+   "type": "file",
+   "mode": "0644",
+   "size": 1847676,
+   "sha256": "f9daa2bc8e3aac1721b5e7408da4512511cbc4d7e7e25c32358fc783a998cb48",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/SpringBoard/HomeBackgroundThumbnail.cpbitmap",
+   "type": "file",
+   "mode": "0644",
+   "size": 273614,
+   "sha256": "32687afb9ddafe30a645194e66dca15cb5baf78067c76207fe23c453bbab364e",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/SpringBoard/HomeBackgroundThumbnail.jpg",
+   "type": "file",
+   "mode": "0644",
+   "size": 273586,
+   "sha256": "5833935f342808a0f86e3b586cd79ef07840446e55c3bea3c22cbb91e5224e27",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/SpringBoard/LockBackground.cpbitmap",
+   "type": "file",
+   "mode": "0644",
+   "size": 1847676,
+   "sha256": "f9daa2bc8e3aac1721b5e7408da4512511cbc4d7e7e25c32358fc783a998cb48",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/SpringBoard/LockBackgroundThumbnail.cpbitmap",
+   "type": "file",
+   "mode": "0644",
+   "size": 273614,
+   "sha256": "32687afb9ddafe30a645194e66dca15cb5baf78067c76207fe23c453bbab364e",
+   "target": null
+  },
+  {
+   "path": "/private/var/mobile/Library/SpringBoard/LockBackgroundThumbnail.jpg",
+   "type": "file",
+   "mode": "0644",
+   "size": 273586,
+   "sha256": "5833935f342808a0f86e3b586cd79ef07840446e55c3bea3c22cbb91e5224e27",
+   "target": null
+  },
+  {
+   "path": "/private/var/preferences",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/preferences/.GlobalPreferences.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 143,
+   "sha256": "fd296e4e9288a53160f03a4ceaa7df47ee08a8d829b1b0aca0373569f8b18baf",
+   "target": null
+  },
+  {
+   "path": "/private/var/preferences/FeatureFlags",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/preferences/FeatureFlags/Domain",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/preferences/FeatureFlags/Domain/SpringBoard.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 157,
+   "sha256": "06c1e248363e07d52587cd078f01d85b914f84dfecace910ed435ffc514780b9",
+   "target": null
+  },
+  {
+   "path": "/private/var/preferences/FeatureFlags/Domain/TelephonyUtilities.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 350,
+   "sha256": "035f4fbad83d6b340e5ec4e62419d2372dda47ae5033f08cd487c21c5cc13ba9",
+   "target": null
+  },
+  {
+   "path": "/private/var/preferences/com.apple.backboardd.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 143,
+   "sha256": "fd296e4e9288a53160f03a4ceaa7df47ee08a8d829b1b0aca0373569f8b18baf",
+   "target": null
+  },
+  {
+   "path": "/private/var/protected",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/protected/sfanalytics",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/root",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/root/Library",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/root/Library/Preferences",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/private/var/root/Library/Preferences/com.apple.backboardd.plist",
+   "type": "file",
+   "mode": "0644",
+   "size": 143,
+   "sha256": "fd296e4e9288a53160f03a4ceaa7df47ee08a8d829b1b0aca0373569f8b18baf",
+   "target": null
+  },
+  {
+   "path": "/usr",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/usr/local",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/usr/local/lib",
+   "type": "dir",
+   "mode": "0755",
+   "size": 0,
+   "sha256": null,
+   "target": null
+  },
+  {
+   "path": "/usr/local/lib/libhot_appfix.dylib",
+   "type": "file",
+   "mode": "0755",
+   "size": 89520,
+   "sha256": "d4e024b5bd4937295531dd3f0a5eaea42eb6cd697a32347d03bf011e727540dc",
+   "target": null
+  },
+  {
+   "path": "/usr/local/lib/libhot_media.dylib",
+   "type": "file",
+   "mode": "0755",
+   "size": 87312,
+   "sha256": "2ef904aae2c8f33a0a1df4e294d8d0e1229ee35098c7336ede840a4fa4322bb7",
+   "target": null
+  },
+  {
+   "path": "/usr/local/lib/libhot_poster.dylib",
+   "type": "file",
+   "mode": "0755",
+   "size": 69744,
+   "sha256": "6519abe0ebd5a7ce833333cf752739dcd6200504f8dcb956b70a060d9c9bcc67",
+   "target": null
+  },
+  {
+   "path": "/usr/local/lib/libhot_sysfix.dylib",
+   "type": "file",
+   "mode": "0755",
+   "size": 105424,
+   "sha256": "88e2adfbb09958c3ba1d735c673287d2b2560c36d69ffe76ddb0ba3dad49415c",
+   "target": null
+  },
+  {
+   "path": "/usr/local/lib/libhot_wallfs.dylib",
+   "type": "file",
+   "mode": "0755",
+   "size": 69584,
+   "sha256": "22afd7bd62c8695eaf79cfd8ed2137bbc327dfed7c3925411d62100d787805a8",
+   "target": null
+  },
+  {
+   "path": "/usr/local/lib/libhot_wallpng.dylib",
+   "type": "file",
+   "mode": "0755",
+   "size": 68368,
+   "sha256": "95e357ec07c823031872c38f98f96445da71f44f9940cb5ca948c7a91f7aafff",
+   "target": null
+  }
+ ]
+}

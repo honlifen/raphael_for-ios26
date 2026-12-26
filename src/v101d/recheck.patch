@@ -1,0 +1,17 @@
+--- a/crates/metal2vulkan-runtime/src/memory.rs
++++ b/crates/metal2vulkan-runtime/src/memory.rs
+@@ -1386,6 +1386,14 @@
+                 return Ok(placement);
+             }
+         }
++        // v101d A: check for a concurrent image return after the first miss.
++        if holds == Holds::Images && !dedicated {
++            if let Some(placement) =
++                lock(memory).place_pooled(device, pool, size, align, addressed)?
++            {
++                return Ok(placement);
++            }
++        }
+         match maker.make(device, type_index, block_size, addressed) {
+             Ok(block) => {
+                 let mut memory = lock(memory);

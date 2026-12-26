@@ -1,0 +1,43 @@
+name: Raphael public input preflight
+'on':
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - name: Inspect toolchain and compile a local arm64 object
+        shell: bash
+        run: |
+          set -euo pipefail
+          uname -m
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          df -h "$RUNNER_TEMP"
+          printf 'int raphael_probe(void) { return 26; }\n' > "$RUNNER_TEMP/probe.c"
+          xcrun --sdk iphoneos clang -arch arm64 -Wall -Werror -c "$RUNNER_TEMP/probe.c" -o "$RUNNER_TEMP/probe.o"
+          file "$RUNNER_TEMP/probe.o" | grep -i arm64
+      - name: Verify public source fingerprints without executing downloaded code
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 40 --max-filesize 2000000 'https://raw.githubusercontent.com/saurora37/IOS-26-Hot/35211cb1c8b01a3903a8bba8b005c6a2a7aa506b/.github/workflows/xnu.yml' -o public-0
+          echo 'ad8760ff498bca2be5c66b7a96d9484df658214b9f350b06f8851c0dae44afb0  public-0' | shasum -a 256 -c -
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 40 --max-filesize 2000000 'https://raw.githubusercontent.com/saurora37/IOS-26-Hot/35211cb1c8b01a3903a8bba8b005c6a2a7aa506b/.github/workflows/userland.yml' -o public-1
+          echo 'e2d75fc73eb8ca1f803a21bf85c84b3db8933b13561c4b0a05dc15e0dba8be5a  public-1' | shasum -a 256 -c -
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 40 --max-filesize 2000000 'https://raw.githubusercontent.com/saurora37/IOS-26-Hot-raphael/78c563de257ccb29ecb5dea785f602ca387eec18/src/raphael_touch.c' -o public-2
+          echo 'b50eae5b14c4feae0c44af640553c4e8ded6c0d949e4cdf320c231986ae31bd6  public-2' | shasum -a 256 -c -
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 40 --max-filesize 2000000 'https://raw.githubusercontent.com/apple-oss-distributions/xnu/xnu-12377.121.6/bsd/conf/files' -o public-3
+          echo 'aaf15a435a6a1fbdd84ef26339615fefb4531fefabdf9077b2684fdc0783de28  public-3' | shasum -a 256 -c -
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 40 --max-filesize 2000000 'https://raw.githubusercontent.com/apple-oss-distributions/xnu/xnu-12377.121.6/bsd/kern/bsd_init.c' -o public-4
+          echo '2a326866ade7655e132f5e65145a6ac75067afc8525703394a43f49f62473be2  public-4' | shasum -a 256 -c -
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 40 --max-filesize 2000000 'https://raw.githubusercontent.com/apple-oss-distributions/xnu/xnu-12377.121.6/bsd/vfs/vfs_syscalls.c' -o public-5
+          echo '67cfe165523ac4375504241a418d3cebbb46a4a10b77b22c5d590a31ebd0235d  public-5' | shasum -a 256 -c -
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 40 --max-filesize 2000000 'https://raw.githubusercontent.com/apple-oss-distributions/xnu/xnu-12377.121.6/osfmk/kern/host.c' -o public-6
+          echo 'e3c3b51ca1810af00565eb1d759750a8cb861735e70752708938852e07d4b4fd  public-6' | shasum -a 256 -c -
