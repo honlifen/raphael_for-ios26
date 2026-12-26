@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Local build outputs and experiment artifacts (not published)
+/build/
+/report/
+/flash/
+/rocollect/out/
+*.img
+*.simg
+*.raw
+*.log
+*.ipsw
+*.partial
+
+# Private data and session handoffs
+/raphael-private/
+/docs/handoff/
+/docs/data/
+.github_token
+
+# OS
+.DS_Store
+build/
+report/
+!docs/report/
+*.bin
+*.BIN
+*.adt
+*.fat
+*.efi
+*.dtb
+*.rfc
+*.pkl
+*.pem
+*.key
+*.hfs
+*.mp4
+*.png
+*.dylib
+*.zip
+.env*
+private/
+backup-*/
+catalog.txt
+v101c-manifest.json

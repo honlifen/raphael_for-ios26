@@ -1,0 +1,61 @@
+--- a/bsd/kern/bsd_init.c
++++ b/bsd/kern/bsd_init.c
+@@ -1139,6 +1139,18 @@
+ 	bsd_init_kprintf("bsd_do_post - done");
+ 
+ #if defined(ARM64_BOARD_CONFIG_SWEET)
++	{
++		extern void sweet_ufs_diag_probe(void);
++		printf("SWEETDIAG: BUILD=0342-DUAL-PROBE\n");
++		sweet_ufs_diag_probe();
++	}
++	{
++		int diag_rooted = bsd_rooted_ramdisk();
++		void *diag_mp = (void *)mountlist.tqh_first;
++		unsigned int diag_flags = mountlist.tqh_first ? mountlist.tqh_first->mnt_flag : 0;
++		printf("SWEETDIAG: pre-blob rooted=%d mountnull=%d mntflags=0x%x rdonly=%d\n",
++		    diag_rooted, diag_mp == NULL, diag_flags, (diag_flags & MNT_RDONLY) != 0);
++	}
+ 	if (!bsd_rooted_ramdisk() && mountlist.tqh_first != NULL &&
+ 	    !(mountlist.tqh_first->mnt_flag & MNT_RDONLY)) {
+ 		extern int sweet_ensure_dir_mode(const char *path, mode_t mode);
+@@ -1153,7 +1165,9 @@
+ 		}
+ 		(void)sweet_ensure_dir_mode("/private/var/local", 0777);
+ 		sweet_apply_overlay();
++		printf("SWEETDIAG: calling sweet_apply_blob\n");
+ 		sweet_apply_blob();
++		printf("SWEETDIAG: after sweet_apply_blob\n");
+ 		sweet_apps_layout();
+ 		sweet_files_start();
+ 		int e1 = sweet_ensure_dir_mode("/private/var/local", 0777);
+--- a/bsd/dev/sweet_ufs.c
++++ b/bsd/dev/sweet_ufs.c
+@@ -1004,4 +1004,27 @@
+ 	*dev = su.bdev;
+ 	return 0;
+ }
++
++void
++sweet_ufs_diag_probe(void)
++{
++	unsigned char b[4096];
++	uint64_t addrs[2] = { 0x800ULL, 0x800000ULL };
++	printf("SWEETDIAG: ufs ready=%d first_block=0x%llx nblocks=0x%llx\n",
++	    (int)su.ready, (unsigned long long)su.first_block, (unsigned long long)su.nblocks);
++	for (int i = 0; i < 2; i++) {
++		bzero(b, sizeof(b));
++		int rc = sweet_ufs_part_read(addrs[i], b, 1);
++		if (rc) {
++			printf("SWEETDIAG: PROBE lba=0x%llx read_rc=%d\n", (unsigned long long)addrs[i], rc);
++			continue;
++		}
++		uint64_t ts = 0; uint32_t cnt = 0; uint64_t ph = 0;
++		memcpy(&ts, b + 16, 8); memcpy(&cnt, b + 24, 4); memcpy(&ph, b + 32, 8);
++		printf("SWEETDIAG: PROBE lba=0x%llx read_rc=0 magic=%.8s size=%llu entries=%u hash=%016llx\n",
++		    (unsigned long long)addrs[i], b, (unsigned long long)ts, cnt, (unsigned long long)ph);
++	}
++	printf("SWEETDIAG: PROBE done\n");
++}
++
+ #endif /* ARM64_BOARD_CONFIG_SWEET */

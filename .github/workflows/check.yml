@@ -1,0 +1,22 @@
+name: raphael26-check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y device-tree-compiler clang llvm lld python3-pil
+      - run: python3 check.py
+        env:
+          RAPHAEL_GITHUB_TOKEN: ${{ github.token }}
+      - run: bash build-display.sh
+      - run: python3 shim.py
+        env:
+          RAPHAEL_GITHUB_TOKEN: ${{ github.token }}
+      - run: python3 -m unittest discover -v
+      - run: python3 -m unittest discover -v -s v101c-flicker-diag01

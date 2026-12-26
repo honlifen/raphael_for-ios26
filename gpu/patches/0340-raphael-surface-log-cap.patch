@@ -1,0 +1,11 @@
+--- a/iokit/Kernel/arm/SweetSurface.cpp
++++ b/iokit/Kernel/arm/SweetSurface.cpp
+@@ -881,7 +881,7 @@
+ 			}
+ 		}
+ 	}
+-	if (ret != kIOReturnSuccess || sweet_surface_creates_logged < 64) {
++	if (ret != kIOReturnSuccess || sweet_surface_creates_logged < 1024) {
+ 		char name[32];
+ 		proc_selfname(name, sizeof(name));
+ 		/* 0339: record the creation dictionary keys.  A surface that is

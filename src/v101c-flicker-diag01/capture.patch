@@ -1,0 +1,449 @@
+--- /dev/null
++++ b/bsd/dev/sweet_capture.h
+@@ -0,0 +1,171 @@
++/* Included in sweet_gpu.c only. One reader, one frame. No physical addresses on wire. */
++#include <os/atomic_private.h>
++#include <sys/errno.h>
++
++#define CAP_A (12u << 20)
++#define CAP_B DISPLAY_STAGE_STRIDE
++#define CAP_BYTES (CAP_A + 2 * CAP_B + 65536u + 176u)
++enum cap_phase { CAP_IDLE, CAP_ARMED, CAP_BUILDING, CAP_PENDING, CAP_COPYING, CAP_READY, CAP_ERROR };
++struct cap_header {
++    uint32_t magic, version, bytes, seq, surface, slot, stage, fence;
++    uint32_t prior, observed, drops, epoch, width, height, pitch, apitch;
++    uint32_t sx, sy, sw, sh, dx, dy, dw, dh;
++    uint32_t bpitch, cpitch, dim, ext, filter, pw, ph, offset;
++    uint64_t start, queued, landed, before, copied, end;
++};
++_Static_assert(sizeof(struct cap_header) == 176, "capture ABI");
++static struct cap_header cap_h;
++static uint32_t cap_phase;
++static vm_offset_t cap_src, cap_wire;
++static uint64_t cap_iova;
++static uint64_t cap_pages[CAP_A / 4096];
++
++int sweet_cap_arm(void);
++int sweet_cap_data(uint8_t **data, uint32_t *size);
++
++static bool
++cap_is(uint32_t state)
++{
++    return os_atomic_load(&cap_phase, acquire) == state;
++}
++
++static void
++cap_set(uint32_t state)
++{
++    os_atomic_store(&cap_phase, state, release);
++}
++
++/* Called in process context by the exclusive reader. Reuse wired storage.
++ * GPU only maps the A plane, never the header or B/C copies. */
++int
++sweet_cap_arm(void)
++{
++    if (!gpu_ready || !sweet_gpu_stage_enabled()) {
++        return ENXIO;
++    }
++    uint32_t state = os_atomic_load(&cap_phase, acquire);
++    if (state != CAP_READY && state != CAP_ERROR && state != CAP_IDLE) {
++        return EBUSY;
++    }
++    if (!cap_src && kmem_alloc(kernel_map, &cap_src, CAP_A,
++        KMA_DATA | KMA_ZERO | KMA_PERMANENT, VM_KERN_MEMORY_IOKIT) != KERN_SUCCESS) {
++        return ENOMEM;
++    }
++    if (!cap_wire && kmem_alloc(kernel_map, &cap_wire, CAP_BYTES,
++        KMA_DATA | KMA_ZERO | KMA_PERMANENT, VM_KERN_MEMORY_IOKIT) != KERN_SUCCESS) {
++        return ENOMEM;
++    }
++    if (!cap_iova) {
++        uint32_t count = CAP_A / PAGE_SIZE;
++        for (uint32_t i = 0; i < count; ++i) {
++            ppnum_t pn = pmap_find_phys(kernel_pmap, cap_src + (uint64_t)i * PAGE_SIZE);
++            if (!pn) {
++                return EFAULT;
++            }
++            cap_pages[i] = ptoa_64(pn);
++        }
++        flush_dcache64(cap_src, CAP_A, FALSE);
++        if (sweet_gpu_map_user(&cap_iova, cap_pages, count, PAGE_SIZE)) {
++            return ENOMEM;
++        }
++    }
++    cap_set(CAP_ARMED);
++    return 0;
++}
++
++int
++sweet_cap_data(uint8_t **data, uint32_t *size)
++{
++    if (cap_is(CAP_ERROR)) {
++        return EIO;
++    }
++    if (!cap_is(CAP_READY)) {
++        return EAGAIN;
++    }
++    *data = (uint8_t *)cap_wire;
++    *size = cap_h.bytes;
++    return 0;
++}
++
++/* Only invalidate a frame still owned by this slot. A cancelled GPU job may
++ * still write A, but the next A runs later on the same ordered GPU ring. */
++static void
++cap_drop(const struct sweet_stage_pending *sp)
++{
++    if (sp->valid && cap_is(CAP_PENDING) && cap_h.seq == sp->seq &&
++        cap_h.fence == sp->fence) {
++        cap_set(CAP_ERROR);
++    }
++}
++
++static uint32_t
++cap_begin(const struct a6_blit *f, uint32_t id, uint32_t s, uint32_t si,
++    uint32_t off, uint32_t dim, uint32_t ext, uint32_t *ib)
++{
++    if (!os_atomic_cmpxchg(&cap_phase, CAP_ARMED, CAP_BUILDING, acq_rel)) {
++        return 0;
++    }
++    uint32_t stride = (4 * f->sw + 63) & ~63u;
++    if (f->src_w > 8192 || f->src_h > 8192 || f->src_pitch < 4 * f->src_w ||
++        (uint64_t)stride * f->sh > CAP_A || ext > 256 ||
++        (uint64_t)f->dst_pitch * panel_h > CAP_B ||
++        (uint64_t)f->src_pitch * f->src_h + off > (uint64_t)slot[s].npages * slot[s].page_size) {
++        cap_set(CAP_ERROR);
++        return 0;
++    }
++    cap_h = (struct cap_header){
++        .magic = 0x31434652, .version = 1, .surface = id, .slot = s, .stage = si,
++        .epoch = (uint32_t)recoveries, .width = f->src_w, .height = f->src_h,
++        .pitch = f->src_pitch, .apitch = stride, .sx = f->sx, .sy = f->sy,
++        .sw = f->sw, .sh = f->sh, .dx = f->dx, .dy = f->dy, .dw = f->dw,
++        .dh = f->dh, .bpitch = f->dst_pitch, .dim = dim, .ext = ext,
++        .filter = f->filter, .pw = panel_w, .ph = panel_h, .offset = off,
++        .start = mach_absolute_time()
++    };
++    struct a6_blit copy = *f;
++    copy.dst_iova = cap_iova;
++    copy.dst_pitch = stride;
++    copy.dx = copy.dy = 0;
++    copy.dw = f->sw;
++    copy.dh = f->sh;
++    copy.filter = false;
++    return a6_blit_ib(&gpu, &copy, ib);
++}
++
++static void
++cap_rows(uint8_t *out, const uint8_t *in, uint32_t stride, uint32_t width, uint32_t height)
++{
++    for (uint32_t y = 0; y < height; ++y) {
++        memcpy(out + (uint64_t)y * width * 4, in + (uint64_t)y * stride, width * 4);
++    }
++}
++
++static void
++cap_finish(const uint8_t *dst, uint32_t stride)
++{
++    struct cap_header *h = &cap_h;
++    h->copied = mach_absolute_time();
++    h->cpitch = stride;
++    uint8_t *a = (uint8_t *)cap_wire + sizeof(*h);
++    uint8_t *b = a + h->sw * h->sh * 4;
++    uint8_t *c = b + h->dw * h->dh * 4;
++    uint8_t *mask = c + h->dw * h->dh * 4;
++    cap_rows(c, dst + (uint64_t)h->dy * stride + 4 * h->dx, stride, h->dw, h->dh);
++    flush_dcache64(cap_src, h->apitch * h->sh, FALSE);
++    cap_rows(a, (const uint8_t *)cap_src, h->apitch, h->sw, h->sh);
++    uint32_t seg = 0;
++    for (uint32_t y = 0; y < h->ext; ++y) {
++        sweet_display_corner_row(display_mask_radius, h->ext, y, &seg, mask + y * h->ext);
++    }
++    h->bytes = (uint32_t)(mask - (uint8_t *)cap_wire) + h->ext * h->ext;
++    h->end = mach_absolute_time();
++    memcpy((void *)cap_wire, h, sizeof(*h));
++    cap_set(CAP_READY);
++}
++
++void sweet_cap_disarm(void);
++void
++sweet_cap_disarm(void)
++{
++    (void)os_atomic_cmpxchg(&cap_phase, CAP_ARMED, CAP_IDLE, acq_rel);
++}
+--- a/bsd/dev/sweet_gpu.c
++++ b/bsd/dev/sweet_gpu.c
+@@ -48,7 +48,7 @@
+ bool sweet_gpu_ready(void);
+ int sweet_gpu_surface_slot(uint64_t key);
+ int sweet_gpu_map_surface(uint64_t key, const uint64_t *pages, uint32_t npages, uint32_t page_size);
+-int sweet_gpu_present(int slot, uintptr_t kva, uint32_t offset, uint32_t w, uint32_t h, uint32_t pitch,
++int sweet_gpu_present(uint32_t surface_id, int slot, uintptr_t kva, uint32_t offset, uint32_t w, uint32_t h, uint32_t pitch,
+ 	uint32_t fb_pitch, uint32_t corner_radius,
+ 	uint32_t sx, uint32_t sy, uint32_t sw, uint32_t sh,
+ 	uint32_t dx, uint32_t dy, uint32_t dw, uint32_t dh,
+@@ -641,17 +641,20 @@
+ static uint32_t stage_stat_n;
+ static uint64_t stage_stat_abs;
+ 
++static uint32_t display_mask_radius;
++#include "sweet_capture.h"
++
+ /* With sweet_gpu_lock held: forget every pending staging frame (GPU reset / CPU fallback). */
+ static void
+ sweet_stage_cancel_locked(void)
+ {
+ 	for (uint32_t i = 0; i < DISPLAY_STAGE_SLOTS; i++) {
++        cap_drop(&stage_pend[i]);
+ 		stage_pend[i].valid = false;
+ 	}
+ 	stage_next = 0;
+ }
+ 
+-static uint32_t display_mask_radius;
+ static bool display_dim_built;
+ 
+ static void
+@@ -736,7 +739,7 @@
+  * through its cache: clean it through kva first (0: no clean).
+  */
+ int
+-sweet_gpu_present(int s, uintptr_t kva, uint32_t offset, uint32_t w, uint32_t h, uint32_t pitch,
++sweet_gpu_present(uint32_t surface_id, int s, uintptr_t kva, uint32_t offset, uint32_t w, uint32_t h, uint32_t pitch,
+ 	uint32_t fb_pitch, uint32_t corner_radius,
+ 	uint32_t sx, uint32_t sy, uint32_t sw, uint32_t sh,
+ 	uint32_t dx, uint32_t dy, uint32_t dw, uint32_t dh,
+@@ -817,12 +820,18 @@
+ 				lck_mtx_unlock(&sweet_gpu_lock);
+ 				return -1;
+ 			}
++            cap_drop(&stage_pend[si]);
+ 			stage_pend[si].valid = false;
+ 			stage_dropped++;
+ 		}
+ 		stage_iova = A6_GVA_POOL + DISPLAY_STAGE_OFF + (uint64_t)si * DISPLAY_STAGE_STRIDE;
+ 	}
+-	if (dim > 0 || stage) {
++    bool capture = false;
++    if (stage && cap_is(CAP_ARMED)) {
++        n = cap_begin(&frame, surface_id, (uint32_t)s, stage_si, offset, dim, ext, ib);
++        capture = n != 0;
++    }
++    if (dim > 0 || stage) {
+ 		/*
+ 		 * Tear-free AMOLED software dimming: scale into DISPLAY_STAGE_OFF, blend the
+ 		 * translucent black dim tile (and optional rounded-corner mattes) off-screen,
+@@ -936,6 +945,9 @@
+ 	if (rc == 0) {
+ 		a6_write(a6_pool_pa(&gpu, PRESENT_IB(k)), ib, 4ULL * n);
+ 		gpu_note_submit_locked();
++        if (capture) {
++            cap_h.prior = gpu.fence;
++        }
+ 		present_fence[k] = a6_submit_ib_async(&gpu, a6_pool_va(PRESENT_IB(k)), n, 100);
+ 		gpu_owner_locked(present_fence[k], 0);
+ 		rc = present_fence[k] ? 0 : -1;
+@@ -949,10 +961,19 @@
+ 			stage_pend[stage_si].src_stride = fb_pitch;
+ 			stage_pend[stage_si].seq = ++stage_seq;
+ 			stage_pend[stage_si].valid = true;
++            if (capture) {
++                cap_h.seq = stage_seq;
++                cap_h.fence = present_fence[k];
++                cap_h.queued = mach_absolute_time();
++                cap_set(cap_h.epoch == recoveries ? CAP_PENDING : CAP_ERROR);
++            }
+ 			stage_next++;
+ 		}
+ 		present_next++;
+-	}
++    }
++    if (capture && rc) {
++        cap_set(CAP_ERROR);
++    }
+ 	lck_mtx_unlock(&sweet_gpu_lock);
+ 	uint64_t t2 = mach_absolute_time();
+ 	stat_clean_abs += t1 - t0;
+@@ -978,11 +999,14 @@
+  * The GPU wrote memory: invalidate the CPU's stage cache lines before reading. */
+ static void
+ stage_copy_one(uint32_t si, const struct sweet_stage_pending *sp, uintptr_t dst,
+-	uint32_t dst_stride, uint32_t src_stride)
++	uint32_t dst_stride, uint32_t src_stride, bool capture)
+ {
+ 	uint32_t dx = sp->dx, dy = sp->dy, dw = sp->dw, dh = sp->dh;
+ 	if (!dst || dw == 0 || dh == 0 || dx + dw > panel_w || dy + dh > panel_h ||
+ 	    dst_stride < panel_w * 4 || src_stride < panel_w * 4) {
++        if (capture) {
++            cap_set(CAP_ERROR);
++        }
+ 		return;
+ 	}
+ 	uint8_t *stagep = (uint8_t *)(pool_kva + DISPLAY_STAGE_OFF + (uint64_t)si * DISPLAY_STAGE_STRIDE);
+@@ -990,10 +1014,18 @@
+ 	uint64_t first = (uint64_t)dy * src_stride + (uint64_t)dx * 4;
+ 	uint64_t last = (uint64_t)(dy + dh - 1) * src_stride + (uint64_t)(dx + dw) * 4;
+ 	flush_dcache64((addr64_t)(uintptr_t)(stagep + first), (unsigned)(last - first), FALSE);
++    if (capture) {
++        uint8_t *b = (uint8_t *)cap_wire + sizeof(cap_h) + cap_h.sw * cap_h.sh * 4;
++        cap_rows(b, stagep + first, src_stride, dw, dh);
++        cap_h.before = mach_absolute_time();
++    }
+ 	for (uint32_t y = 0; y < dh; y++) {
+ 		uint64_t off = (uint64_t)(dy + y) * src_stride + (uint64_t)dx * 4;
+ 		memcpy(dstp + (uint64_t)(dy + y) * dst_stride + (uint64_t)dx * 4, stagep + off, (size_t)dw * 4);
+-	}
++    }
++    if (capture) {
++        cap_finish(dstp, dst_stride);
++    }
+ }
+ 
+ /* 0333: called every vsync tick (non-blocking): copy any staging frame whose fence has landed into
+@@ -1024,10 +1056,18 @@
+ 		}
+ 		struct sweet_stage_pending sp = stage_pend[pick];
+ 		stage_pend[pick].valid = false;
++        bool capture = cap_is(CAP_PENDING) && cap_h.seq == sp.seq &&
++            cap_h.stage == (uint32_t)pick && cap_h.fence == f;
++        if (capture) {
++            cap_set(CAP_COPYING);
++            cap_h.landed = mach_absolute_time();
++            cap_h.observed = a6_fence_read(&gpu);
++            cap_h.drops = stage_dropped;
++        }
+ 		/* The 10 MB memcpy is the only slow part: do it outside sweet_gpu_lock so Metal
+ 		 * submissions are not blocked behind it. present/flush are serialized by fPresentLock. */
+ 		lck_mtx_unlock(&sweet_gpu_lock);
+-		stage_copy_one((uint32_t)pick, &sp, dst, dst_stride, sp.src_stride);
++		stage_copy_one((uint32_t)pick, &sp, dst, dst_stride, sp.src_stride, capture);
+ 		did++;
+ 		lck_mtx_lock(&sweet_gpu_lock);
+ 	}
+--- a/bsd/dev/sweet_diag.c
++++ b/bsd/dev/sweet_diag.c
+@@ -11,6 +11,7 @@
+  */
+ #if defined(ARM64_BOARD_CONFIG_SWEET)
+ #include <sys/param.h>
++#include <sys/kernel.h>
+ #include <sys/systm.h>
+ #include <sys/conf.h>
+ #include <sys/errno.h>
+@@ -644,6 +645,80 @@
+ 	return err;
+ }
+ 
++extern int sweet_cap_arm(void);
++extern int sweet_cap_data(uint8_t **data, uint32_t *size);
++extern void sweet_cap_disarm(void);
++static int cap_opened;
++
++static int
++sd_cap_open(__unused dev_t dev, int flags, __unused int devtype, __unused struct proc *p)
++{
++    if (flags & FWRITE) {
++        return EACCES;
++    }
++    if (!os_atomic_cmpxchg(&cap_opened, 0, 1, acq_rel)) {
++        return EBUSY;
++    }
++    int err = sweet_cap_arm();
++    if (err) {
++        os_atomic_store(&cap_opened, 0, release);
++    }
++    return err;
++}
++
++static int
++sd_cap_close(__unused dev_t dev, __unused int flags, __unused int devtype, __unused struct proc *p)
++{
++    sweet_cap_disarm();
++    os_atomic_store(&cap_opened, 0, release);
++    return 0;
++}
++
++static int
++sd_cap_read(__unused dev_t dev, struct uio *uio, __unused int ioflag)
++{
++    off_t off = uio_offset(uio);
++    if (off < 0) {
++        return EINVAL;
++    }
++    uint8_t *data;
++    uint32_t size;
++    for (int i = 0; i < 200; ++i) {
++        int err = sweet_cap_data(&data, &size);
++        if (err == EAGAIN) {
++            err = tsleep(&cap_opened, PZERO | PCATCH, "sweetcap", MAX(1, hz / 100));
++            if (err && err != EWOULDBLOCK) {
++                return err;
++            }
++            continue;
++        }
++        if (err || off >= size || uio_resid(uio) <= 0) {
++            return err;
++        }
++        uint64_t available = size - (uint64_t)off;
++        int len = (int)MIN((uint64_t)uio_resid(uio), MIN(65536ULL, available));
++        return uiomove((char *)data + off, len, uio);
++    }
++    return ETIMEDOUT;
++}
++
++static const struct cdevsw sweet_cap_cdevsw = {
++	.d_open       = sd_cap_open,
++	.d_close      = sd_cap_close,
++	.d_read       = sd_cap_read,
++	.d_write      = eno_rdwrt,
++	.d_ioctl      = eno_ioctl,
++	.d_stop       = eno_stop,
++	.d_reset      = eno_reset,
++	.d_ttys       = NULL,
++	.d_select     = eno_select,
++	.d_mmap       = eno_mmap,
++	.d_strategy   = eno_strat,
++	.d_reserved_1 = eno_getc,
++	.d_reserved_2 = eno_putc,
++	.d_type       = 0,
++};
++
+ static const struct cdevsw sweet_diag_cdevsw = {
+ 	.d_open       = sd_dev_open,
+ 	.d_close      = sd_dev_open,
+@@ -742,6 +817,14 @@
+ 	if (!os_atomic_cmpxchg(&started, 0, 1, relaxed)) {
+ 		return;
+ 	}
++    uint32_t enable = 0;
++    if (PE_parse_boot_argn("sweetfb_capture", &enable, sizeof(enable)) && enable == 1) {
++        int maj = cdevsw_add(-1, &sweet_cap_cdevsw);
++        if (maj >= 0) {
++            (void)devfs_make_node(makedev(maj, 0), DEVFS_CHAR, UID_ROOT,
++                GID_WHEEL, 0400, "sweet-frame");
++        }
++    }
+ 	int maj_d = cdevsw_add(-1, &sweet_diag_cdevsw);
+ 	if (maj_d >= 0) {
+ 		(void)devfs_make_node(makedev(maj_d, 0), DEVFS_CHAR, UID_ROOT,
+--- a/iokit/Kernel/arm/SweetFramebuffer.cpp
++++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
+@@ -45,7 +45,7 @@
+ bool sweet_gpu_ready(void);
+ int sweet_gpu_surface_slot(uint64_t key);
+ int sweet_gpu_map_surface(uint64_t key, const uint64_t *pages, uint32_t npages, uint32_t page_size);
+-int sweet_gpu_present(int slot, uintptr_t kva, uint32_t offset, uint32_t w, uint32_t h, uint32_t pitch,
++int sweet_gpu_present(uint32_t surface_id, int slot, uintptr_t kva, uint32_t offset, uint32_t w, uint32_t h, uint32_t pitch,
+ 	uint32_t fb_pitch, uint32_t corner_radius,
+ 	uint32_t sx, uint32_t sy, uint32_t sw, uint32_t sh,
+ 	uint32_t dx, uint32_t dy, uint32_t dw, uint32_t dh,
+@@ -9172,7 +9172,7 @@
+ 		}
+ 	}
+ 	uint32_t odx = 0, ody = 0, odw = 0, odh = 0;
+-	int rc = sweet_gpu_present(slot, kva, s->offset, s->width, s->height, s->bytesPerRow,
++	int rc = sweet_gpu_present(id, slot, kva, s->offset, s->width, s->height, s->bytesPerRow,
+ 	    stage ? gpu_stride : fRowBytes, fCornerRadius, (uint32_t)sx, (uint32_t)sy, (uint32_t)sw, (uint32_t)sh,
+ 	    (uint32_t)dx, (uint32_t)dy, (uint32_t)w, (uint32_t)h, &odx, &ody, &odw, &odh);
+ 	if (rc) {

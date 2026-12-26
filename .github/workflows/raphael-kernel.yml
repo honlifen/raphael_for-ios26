@@ -1,7 +1,8 @@
 name: Raphael XNU 12377
 'on':
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: raphael-kernel
   cancel-in-progress: false
@@ -17,6 +18,10 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 120
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Pin public source and verify external patches
         shell: bash
         run: |
@@ -707,6 +712,18 @@ jobs:
           ''')
           PYTHON
           rm -- 0288a-fetch.sh 0332a-fetch.sh 0333a-fetch.sh 0334a-fetch.sh 0335a-fetch.sh
+          cp "$GITHUB_WORKSPACE/gpu/patches/0338-raphael-gpu-stage-dcache.patch" .
+          test "$(shasum -a 256 0338-raphael-gpu-stage-dcache.patch | awk '{print $1}')" = "a91d1a6b33da66e2e0ddcf4c5f9595201562a0025cfd6262eb27ab1e0105e301"
+          cp "$GITHUB_WORKSPACE/gpu/patches/0339-raphael-surface-keys-diag.patch" .
+          test "$(shasum -a 256 0339-raphael-surface-keys-diag.patch | awk '{print $1}')" = "be516e05205154cee5ac9fd963c87634591b0667d0bc7bb93958e03d96cb501f"
+          cp "$GITHUB_WORKSPACE/gpu/patches/0340-raphael-surface-log-cap.patch" .
+          test "$(shasum -a 256 0340-raphael-surface-log-cap.patch | awk '{print $1}')" = "973e8a96d8695576b840ce8f6d8db64c283a54edf14a3911a5b561889d2d23cb"
+          cp "$GITHUB_WORKSPACE/gpu/patches/0341-raphael-hfs-erange-diag.patch" .
+          test "$(shasum -a 256 0341-raphael-hfs-erange-diag.patch | awk '{print $1}')" = "cc2f0da416beecd30509f72794f7e2c2e26b38b7af12a7326b02a6cd938d1457"
+          cp "$GITHUB_WORKSPACE/gpu/patches/0342-raphael-blob-diag.patch" .
+          test "$(shasum -a 256 0342-raphael-blob-diag.patch | awk '{print $1}')" = "7dde66a4ed11cc5af76647bcfa23a052e27f05cf217117109437d57e39a5b434"
+          cp "$GITHUB_WORKSPACE/gpu/patches/0401-raphael-swblob-v2-owner.patch" .
+          test "$(shasum -a 256 0401-raphael-swblob-v2-owner.patch | awk '{print $1}')" = "8d46cf2dc3f0fea9eec11bc61b397b3772a6bb2db9929716637a45ad49c4dd00"
       - name: Fetch build script
         run: |
           git init -q dxb
@@ -811,9 +828,10 @@ jobs:
           cd out
           shasum -a 256 kernel.development.* | tee SHA256SUMS
           test -s SHA256SUMS
-      - uses: actions/upload-artifact@v4
-        with:
-          name: raphael-xnu
-          path: out/
-          retention-days: 7
-          if-no-files-found: error
+      - name: Apply raphael runtime NOPs
+        shell: bash
+        run: |
+          set -euo pipefail
+          KERNEL=$(ls out/kernel.development.* | head -1)
+          python3 "$GITHUB_WORKSPACE/gpu/tools/apply_kernel_nops.py" "$KERNEL" out/RAP.BIN
+          shasum -a 256 out/RAP.BIN >> out/SHA256SUMS
