@@ -4,7 +4,7 @@ name: Raphael XNU 12377
 permissions:
   contents: read
 concurrency:
-  group: raphael-v102-gpuflip
+  group: raphael-v103-scan-probe
   cancel-in-progress: false
 env:
   MACOS_VERSION: "26.5"
@@ -728,6 +728,8 @@ jobs:
           echo "e0e191c48d620a1dfea00071bf67d453fd41d2c0c003858de5659440414ef0c0  0402-raphael-cpu-trace.patch" | shasum -a 256 -c -
           cp "$GITHUB_WORKSPACE/gpu/patches/0403-raphael-gpuflip.patch" .
           echo "e5d85f4085c51d9654b43e2980378d3ad72a8ef1c0f536b9463759bc8f06840f  0403-raphael-gpuflip.patch" | shasum -a 256 -c -
+          cp "$GITHUB_WORKSPACE/gpu/patches/0404-raphael-scan-probe.patch" .
+          echo "a801619461579b99e1f8650d5e29ffed37f83bcd538644dfc1230a5e59d03c46  0404-raphael-scan-probe.patch" | shasum -a 256 -c -
       - name: Fetch build script
         run: |
           git init -q dxb
