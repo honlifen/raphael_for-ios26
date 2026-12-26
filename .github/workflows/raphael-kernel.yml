@@ -1,9 +1,10 @@
 name: Raphael XNU 12377
 'on':
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 concurrency:
-  group: raphael-kernel
+  group: raphael-v101e-cpu
   cancel-in-progress: false
 env:
   MACOS_VERSION: "26.5"
@@ -18,6 +19,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Pin public source and verify external patches
         shell: bash
@@ -721,6 +724,8 @@ jobs:
           test "$(shasum -a 256 0342-raphael-blob-diag.patch | awk '{print $1}')" = "7dde66a4ed11cc5af76647bcfa23a052e27f05cf217117109437d57e39a5b434"
           cp "$GITHUB_WORKSPACE/gpu/patches/0401-raphael-swblob-v2-owner.patch" .
           test "$(shasum -a 256 0401-raphael-swblob-v2-owner.patch | awk '{print $1}')" = "8d46cf2dc3f0fea9eec11bc61b397b3772a6bb2db9929716637a45ad49c4dd00"
+          cp "$GITHUB_WORKSPACE/gpu/patches/0402-raphael-cpu-trace.patch" .
+          echo "e0e191c48d620a1dfea00071bf67d453fd41d2c0c003858de5659440414ef0c0  0402-raphael-cpu-trace.patch" | shasum -a 256 -c -
       - name: Fetch build script
         run: |
           git init -q dxb
@@ -836,5 +841,5 @@ jobs:
         with:
           name: raphael-xnu
           path: out/
-          retention-days: 7
+          retention-days: 1
           if-no-files-found: error
